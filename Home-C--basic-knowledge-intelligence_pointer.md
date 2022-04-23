@@ -147,3 +147,14 @@ int main()
     return 0;
 }
 ```
+输出结果：<br/>
+*demo1 = 88<br/>
+num = 88<br/>
+test program<br/>
+has called<br/>
+has called<br/>
+<hr/>
+结果分析：<br/>
+自定义的my_auto_ptr模板类智能指针会自动调用析构函数来释放内存;<br/>
+可以通过操作符->调用函数, 也可以通过*解指针获取指针内容;<br/>
+<hr/>
