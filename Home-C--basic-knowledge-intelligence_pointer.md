@@ -25,7 +25,22 @@ public:
    Demo() {
        cout << "construct fun" << endl;
    }
-   ~Demo() 
+   ~Demo(){
+       cout << "destruct fun" << endl;
+   }
+   int GetCnt(Demo *this) {
+       return this->m_cnt;
+   }
+private:
+   int m_cnt = 22;
 };
-### 1.6 智能指针实现的本质
-将智能指针封装为一个模板类的成员变量,当模板类实例化调用构造函数，实例化对象生命周期结束之后，就会调用其析构函数，而该析构函数中包含其指针成员变量的销毁
+int main()
+{
+    Demo* d1 = new Demo();
+    auto_ptr<Demo *> d2 = new Demo();
+    cout << "normal pointer: d1->m_cnt =" << d1->m_cnt << endl;
+    cout << "intelligence pointer: d2->m_cnt =" << d2->m_cnt << endl;
+}
+```
+###  1.6 智能指针实现的本质
+将智能指针封装为一个智能指针模板类的成员变量,当模板类实例化调用构造函数，实例化对象生命周期结束之后，就会调用其析构函数，而该析构函数中包含其指针成员变量的销毁
