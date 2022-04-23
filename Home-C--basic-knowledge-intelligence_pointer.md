@@ -1,0 +1,21 @@
+
+# 智能指针作用
+## 一 智能指针产生的背景
+### 1.1 智能指针就是帮我们C++程序员管理动态分配的内存的，它会帮助我们自动释放new出来的内存，从而**避免内存泄漏！**
+```
+//此种情形还易检查
+void fun() {
+     string *str = new string("test");
+     return;
+}
+//主动new或malloc之后，在此后经历种种操作，有可能中途直接退出，而未释放内存
+void fun() {
+    string *str = new string("test");
+    //此处省略......行code
+    if(1)
+        return;
+     delete str;
+    return;
+}
+```
+### 1.2 智能指针的引入
