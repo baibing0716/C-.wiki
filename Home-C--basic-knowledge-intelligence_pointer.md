@@ -158,3 +158,103 @@ has called<br/>
 自定义的my_auto_ptr模板类智能指针会自动调用析构函数来释放内存;<br/>
 可以通过操作符->调用函数, 也可以通过*解指针获取指针内容;<br/>
 <hr/>
+(3) version1.3.0
+```
+template<typename T>
+class my_auto_ptr{
+public:
+    //禁止隐式的类型转换
+   explicit my_auto_ptr(T *auto_ptr):m_auto_ptr(auto_ptr){}
+   ~my_auto_ptr() {
+        cout << "has called" << endl;
+        delete m_auto_ptr;
+    }
+    //重载解指针操作符 *
+    T& operator*() { 
+        return *m_auto_ptr;
+    }
+    //重载操作符 ->
+    T* operator->() { 
+        return m_auto_ptr;
+    }
+    //拷贝构造函数 
+    my_auto_ptr(my_auto_ptr &mp) {
+        m_auto_ptr = mp.GetPtr();  //所有权转移给新的对象mp
+    }
+    //移动赋值操作符重载
+    my_auto_ptr& operator=(my_auto_ptr& mp) {
+        if (mp != *this) {
+            delete m_auto_ptr;
+            m_auto_ptr = mp.GetPtr();
+        }
+        return *this;
+    }
+    //智能指针三个函数之一 所有权转移函数或者理解为托管给mp
+    void reset(T *mp) {
+        if (mp != m_auto_ptr) {
+            delete m_auto_ptr;
+            m_auto_ptr = mp;
+        }
+
+    }
+private:
+   T* m_auto_ptr;
+   T* GetPtr() {
+       T *tmp = m_auto_ptr;
+       m_auto_ptr = 0;    //将原指针置为空，原指针相当于失效，所有权转移
+       return tmp;
+   }
+};
+typedef struct test
+{
+    int age;
+    test(int a) : age(a) {};
+}TEST;
+int main()
+{
+    my_auto_ptr<TEST> demo1(new TEST(25));
+    int num = demo1->age;
+    cout << "demo1 num = "<< num << " " << __LINE__ << endl;
+    //对于auto_ptr拷贝构造函数执行会导致所有权的转移
+    my_auto_ptr<TEST> demo2(demo1);
+    //num = demo1->age;  该处会出错.因为把demo1复制给demo2后,它自己本身相当于失效了
+    //通过demo2访问是OK的
+    num = demo2->age; 
+    cout << "demo2 num = "<< num << " " << __LINE__ << endl;
+
+    my_auto_ptr<TEST> demo3 = demo2;
+    //num3 = demo2->age; 该处也出错 此时demo2也失效了
+    num = demo3->age;
+    cout << "demo3 num = "<< num << " "  << __LINE__ << endl;
+//注释第一部分
+#if 0  
+    //错误示例
+    num = demo2->age;
+    cout << "demo2 num = "<< num << " " << __LINE__<< endl;
+#endif
+    TEST *t = new TEST(88);
+    //demo3将所有权托管给test指针
+    demo3.reset(t);
+    num = t->age; 
+    cout << "after reset num = "<< num << " " << __LINE__ << endl;
+
+    //错误示例
+    num = demo3->age;
+    cout << "demo3 num = "<< num << " " << __LINE__ << endl;
+    
+    return 0;
+}
+未注释输出结果：<br/>
+demo1 num = 25 59 <br/>
+demo2 num = 25 65 <br/>
+demo3 num = 25 70 <br/>
+注释之后输出结果:<br/>
+demo1 num = 25 59<br/>
+demo2 num = 25 65<br/>
+demo3 num = 25 70<br/>
+after reset num = 88 81<br/>
+demo3 num = 88 85<br/>
+has called<br/>
+has called<br/>
+has called<br/>
+```
