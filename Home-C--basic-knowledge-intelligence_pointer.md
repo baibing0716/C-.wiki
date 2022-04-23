@@ -19,3 +19,11 @@ void fun() {
 }
 ```
 ### 1.2 智能指针的引入
+```
+class Demo {
+public:
+   Demo() {
+       cout << "construct fun" << endl;
+   }
+   ~Demo() 
+};
