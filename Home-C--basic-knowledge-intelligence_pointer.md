@@ -106,3 +106,44 @@ test指针必须在程序结束的时候手动释放;
 
 (2) version_1.2.0 <br/>
 相较于版本1.1.0而言可以将智能指针像普通指针一样用 <br/>
+```
+template<typename T>
+class my_auto_ptr{
+public:
+   my_auto_ptr(T *auto_ptr):m_auto_ptr(auto_ptr){}
+   ~my_auto_ptr() {
+        cout << "has called" << endl;
+        delete m_auto_ptr;
+    }
+    //重载解指针操作符 *
+    T& operator*() { 
+        return *m_auto_ptr;
+    }
+    //重载操作符 ->
+    T* operator->() { 
+        return m_auto_ptr;
+    }
+public:
+   T *m_auto_ptr;
+};
+typedef struct test
+{
+    void fun()
+    {
+        cout << "test program" << endl;
+    }
+}TEST;
+int main()
+{
+    my_auto_ptr<int> demo1(new int(88));  //等价于 int *demo1 = new int(88);
+    int num = *demo1;                     //可以将*demo1作为一个右值进行赋值
+    cout << "*demo1 = " << *demo1 << endl;
+    cout << "num = " << num << endl;
+
+    //以下的语句等价于 TEST *demo2 = new TEST(); <<=====>> TEST *demo2 = new TEST; (仅限于无参构造)
+    my_auto_ptr<TEST> demo2(new TEST()); //my_auto_ptr<TEST> demo2(new TEST); 不加括号也是可以的 (仅限于无参构造)
+    demo2->fun();
+
+    return 0;
+}
+```
