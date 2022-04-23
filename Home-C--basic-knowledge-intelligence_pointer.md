@@ -69,3 +69,37 @@ auto_ptr<int> array(new int[10])
 ```
 ###  1.6 智能指针实现的本质
 将智能指针封装为一个智能指针模板类的成员变量,当模板类实例化调用构造函数，实例化对象生命周期结束之后，就会调用其析构函数，而该析构函数中包含其指针成员变量的销毁
+(1)version 1.0.0
+```
+template<typename T>
+class my_auto_ptr{
+public:
+   my_auto_ptr(T *auto_ptr):m_auto_ptr(auto_ptr){}
+   ~my_auto_ptr() {
+        cout << "has called" << endl;
+        delete m_auto_ptr;
+    }
+public:
+   T *m_auto_ptr;
+};
+
+int main()
+{
+    my_auto_ptr<int> demo1(new int(88));
+    int *test = new int(88);
+    cout << "demo1 val = " << *demo1.m_auto_ptr << endl;
+    cout << "test val = " << *test << endl;
+    //正确的做法应该
+    delete test;
+    return 0;
+}
+```
+输出结果：<br/>
+demo1 val = 88 <br/>
+test val = 88 <br/>
+has called <br/>
+<hr/>
+结果分析：
+1.自定义的my_auto_ptr模板类智能指针会自动调用析构函数来释放内存;
+2.test指针必须在程序结束的时候手动释放;
+<hr/>
