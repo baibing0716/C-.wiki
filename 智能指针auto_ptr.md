@@ -63,3 +63,10 @@ void reset(_Ty* _ptr = nullptr)
 }
 ```
 <hr/>
+
+### 三、实例分析auto_ptr缺点的原因
+1.尽可能不要将auto_ptr 变量定义为全局变量或指针;
+```
+//没有意义 用全局变量也是一样的
+auto_ptr<TEST> *t = new auto_ptr<TEST>(new TEST());
+```
