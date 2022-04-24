@@ -98,7 +98,7 @@ vector<auto_ptr<string>> vec;
 auto_ptr<string> p3(new string("33333"));
 auto_ptr<string> p4(new string("44444"));
 
-//**必须要进行std::move才能插入容器中**
+//必须要进行std::move才能插入容器中
 vec.push_back(std::move(p3));
 vec.push_back(std::move(p4));
 
@@ -106,7 +106,7 @@ vec.push_back(std::move(p4));
 cout << "vec.at(0) = " << *vec.at(0) << endl;
 cout << "vec[1] = " << *vec[1] << endl;
 
-**//赋值之后**
+//赋值之后
 vec[0] = vec[1];
 cout << "vec.at(0) = " << *vec.at(0) << endl;
 cout << "vec[1] = " << *vec[1] << endl;          //会报错 因为其托管权转移了vec[0]
