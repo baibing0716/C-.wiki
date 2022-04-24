@@ -25,6 +25,7 @@ _NODISCARD _Ty* get() const noexcept
 }
 ```
 <hr/>
+
 (2) release()函数
 b. release()------ 取消智能指针对动态内存的托管 即 智能指针不再对该指针进行管理，改由管理员进行管理
 ```
