@@ -15,12 +15,30 @@ a. get()---------- 获取智能指针托管的指针地址
 auto_ptr<TEST> t(new TEST);
 TEST *tmp = t.get();
 cout << "tmp->getCnt() = " << tmp->getCnt << endl; //不能再用t访问
+通常不这样用, 直接用智能指针操作就可以，不需要再赋值给另一个指针变量
 ```
 ```
 get()函数原型
 _NODISCARD _Ty* get() const noexcept
 {
    return (m_auto_ptr);
+}
+```
+<hr/>
+(2) release()函数
+b. release()------ 取消智能指针对动态内存的托管 即 智能指针不再对该指针进行管理，改由管理员进行管理
+```
+auto_ptr<TEST> t(new TEST);
+TEST *tmp = t.release();     //取消智能指针对内存的管理
+delete tmp;                  //必须手动释放之前申请的内存
+```
+```
+release()函数原型
+_Ty* release() noexcept
+{
+    _Ty* _Tmp   = m_auto_ptr;
+    m_auto_ptr = 0;
+    return _Tmp;
 }
 ```
 <hr/>
