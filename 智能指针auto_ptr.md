@@ -43,3 +43,23 @@ _Ty* release() noexcept
 }
 ```
 <hr/>
+
+(3) reset()函数
+c. reset()------- 重置智能指针托管的内存地址，如果地址不一致，原来的会被析构掉
+```
+auto_ptr<TEST> t(new TEST);
+
+t.reset();                          \\释放掉智能指针托管的地址，并将其置为NULL
+
+t.reset(new TEST());                \\释放掉智能指针托管的地址，用参数指针取代t
+```
+```
+reset()函数原型
+void reset(_Ty* _ptr = nullptr)
+{
+    if(_ptr != m_auto_ptr)
+        delete m_auto_ptr;
+    m_auto_ptr = _ptr;
+}
+```
+<hr/>
