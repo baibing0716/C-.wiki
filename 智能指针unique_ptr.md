@@ -126,3 +126,16 @@ Test *t10 = t9.release();
 ```
 t9.reset(new Test);
 ```
+5. unique_ptr和auto_ptr的弊端（排他性），从而引出shared_ptr
+```
+unique_ptr<string> p1;
+string *str = new string("hello world");
+
+if(p1.reset(str))                         //p1接管了str的所有权
+{
+   unique_ptr<string> p2;
+   p2.reset(str);                         //p1内存地址被释放，p2接管了str的所有权
+}
+cout << "*str = " << *p1 << endl;         //ERROR 
+cout << "print p1.get() = " << p1.get() << endl;  //p1的地址为0x00000000
+```
