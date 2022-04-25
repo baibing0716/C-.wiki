@@ -9,7 +9,7 @@ a、基于排他所有权模式：两个指针不能指向同一个资源<br/>
 b、无法进行左值unique_ptr复制构造，也无法进行左值复制赋值操作，但允许临时右值赋值构造和赋值<br/>
 c、保存指向某个对象的指针，当它本身离开作用域时会自动释放它指向的对象。<br/>
 d、在容器中保存指针是安全的<br/>
-3.对于unique_ptr的特性解释
+### 3.对于unique_ptr的特性解释
 ```
 a. 无法进行左值复制赋值操作，但允许临时右值赋值构造和赋值
 unique_ptr<string> p1(new string("11111"));
@@ -53,4 +53,56 @@ vec[0] = std::move(vec[1]);
 
 cout << "vec.at(0) = " << *vec.at(0) << endl;
 cout << "vec[1] = " << *vec[1] << endl;
+```
+<hr/>
+
+c. 支持对象数组的内存管理
+```
+//会自动调用delete [] 去释放内存
+unique_ptr<int []> up(new int [5]);
+```
+<hr/>
+
+### 4. unique_ptr的用法
+**4.1 unique_ptr的构造实例**
+```
+class Test
+{
+public:
+   Test(){cout << "构造函数" << endl;}
+   ~Test(){cout << "析构函数" << endl;}
+   void doSth() {
+       cout << "do something" << endl;
+   }
+};
+class Destruct
+{
+public: 
+   void operator(Test *t) {
+       t->doSth();
+       delete t;
+   }
+};
+
+//unique_ptr<T> t; 表示其为空的unique_ptr, 可以指向其类型为T的对象
+unique_ptr<Test> t1;
+
+//unique_ptr<T> t(new T()); 定义unique_ptr, 同时指向类型为T的对象
+unique_ptr<Test> t2(new Test());
+
+//unique_ptr<T[]> t; 表示其为空的unique_ptr, 可以指向其类型为T[]的对象
+unique_ptr<int[]> t3;
+
+//unique_ptr<T[]> t; 定义为unique_ptr, 同时指向其类型为T[]的对象
+unique_ptr<int[]> t4(new int[6]);
+
+//unique_ptr<Test, Destruct> t; 定义为空的unique_ptr, 接收一个D类型的删除器, 并用D释放内存
+unique_ptr<Test, Destruct> t5;
+
+//unique_ptr<Test, Destruct> t(new Test()); 定义unique_ptr, 同时指向类型为T的对象, 接收一个D类型的删除器, 并用D释放内存
+unique_ptr<Test, Destruct> t6(new Test());
+```
+4.2 赋值语句
+```
+unique_ptr<Test> t7(new Test)
 ```
