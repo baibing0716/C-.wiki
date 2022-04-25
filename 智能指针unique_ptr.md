@@ -102,7 +102,18 @@ unique_ptr<Test, Destruct> t5;
 //unique_ptr<Test, Destruct> t(new Test()); 定义unique_ptr, 同时指向类型为T的对象, 接收一个D类型的删除器, 并用D释放内存
 unique_ptr<Test, Destruct> t6(new Test());
 ```
-4.2 赋值语句
+**4.2 赋值语句**
 ```
-unique_ptr<Test> t7(new Test)
+unique_ptr<Test> t7(new Test);
+unique_ptr<Test> t8(new Test);
+
+t7 = std::move(t8);               //必须使用移动语义，t7的内存释放，t8的内存托管给t7
+t7->doSth();
+```
+**4.3 主动释放对象**
+```
+unique_ptr<Test> t9(new Test);
+//主动释放对象的两种方式 reset()函数不添加参数表示解除对象的所有权  t.reset(参数) 参数将取代原有的对象t的所有权
+t9 = NULL;        //或 t9 = nullptr
+t9.reset();       //解除所有权
 ```
