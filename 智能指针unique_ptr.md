@@ -126,7 +126,7 @@ Test *t10 = t9.release();
 ```
 t9.reset(new Test);
 ```
-5. unique_ptr和auto_ptr的弊端（排他性），从而引出shared_ptr
+### 5. unique_ptr和auto_ptr的弊端（排他性），从而引出shared_ptr
 ```
 unique_ptr<string> p1;
 string *str = new string("hello world");
