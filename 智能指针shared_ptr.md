@@ -104,6 +104,7 @@ sharde_ptr<Person> sp7(new Person(77), Destruct());
 **4.3 初始化 及 赋值**
 ```
 4.3.1 初始化的两种方式
+
 (1) 构造函数方式
 shared_ptr<int> p1(new int(88));
 shared_ptr<int> p2(p1);
@@ -116,17 +117,17 @@ shared_ptr<int> up3 = make_shared<int>(2);                  // 多个参数以�
 shared_ptr<string> up4 = make_shared<string>("字符串");
 shared_ptr<Person> up5 = make_shared<Person>(9);
 ```
+
 ```
 4.3.2 赋值
-```
 share_ptr<int> up1(new int(10));
 share_ptr<int> up2(new int(20));
 up1 = up2;                                                  //up1的计数归0, up2(new int(20))将共享new int(20)给up1,则new int(20)的引用计数为2
+
 ```
 **4.4 主动释放对象、重置**
 ```
 4.4.1 主动释放对象
-```
 share_ptr<int> up1(new int(10));
 up1 = nullptr;                                             //up1 = NULL up1的引用计数-1, 若cnt = 0; 则释放up1所指向的内存
 ```
@@ -137,5 +138,4 @@ p.reset(p1);                                              //将p重置为p1（�
 p.reset(p1,d);                                            //将p重置为p1（的值），p 管控的对象计数减1并使用d作为删除器
 p1是一个指针
 ```
-
 **4.5 交换**
