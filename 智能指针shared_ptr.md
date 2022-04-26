@@ -35,7 +35,72 @@ public:
 
 ### 4. shared_ptr的各种方法
 **4.1 引用计数的使用---调用use_count函数可以获得当前托管指针的引用计数。**
+```
+shared_ptr<Person> sp1;
+shared_ptr<Person> sp2(new Person(2));
+
+cout << "sp1.use_count() = " << sp1.use_count() << endl;
+cout << "sp2.use_count() = " << sp2.use_count() << endl;
+
+sp1 = sp2;                     //赋值构造
+
+cout << "sp1.use_count() = " << sp1.use_count() << endl;
+cout << "sp2.use_count() = " << sp2.use_count() << endl;
+
+shared_ptr<Person> sp3(sp1);   //拷贝构造
+
+cout << "sp1.use_count() = " << sp1.use_count() << endl;
+cout << "sp2.use_count() = " << sp2.use_count() << endl;
+cout << "sp3.use_count() = " << sp3.use_count() << endl;
+```
+
+
+输出结果：<br/>
+构造函数 this->no = 2<br/>
+0<br/>
+1<br/>
+2<br/>
+2<br/>
+3<br/>
+3<br/>
+3<br/>
+析构函数 this->no = 2<br/>
+
+**结果分析：**<br/>
+1.只会调用1次构造函数和析构函数<br/>
+2.对于同一块内存的引用计数取决于 赋值、拷贝了几个变量<br/>
+3.使用use_count()函数获取该块类型地址的shared_ptr变量的个数<br/>
+<hr/>
+
 **4.2 shared_ptr智能指针的构造**
+```
+1). shared_ptr< T > sp1; 空的shared_ptr，可以指向类型为T的对象
+
+shared_ptr<Person> sp1;
+Person *p = new Person(11);
+sp1.reset(p);                   //sp1接管p
+
+2). shared_ptr< T > sp2(new T()); 定义shared_ptr,同时指向类型为T的对象
+
+shared_ptr<Person> sp2(new Person(22));
+shared_ptr<Person> sp3(sp1);
+
+3).shared_ptr<T[]> sp4; 空的shared_ptr，可以指向类型为T[]的数组对象 C++17后支持
+
+sharde_ptr<Person[]>sp4;
+
+4).shared_ptr<T[]> sp5(new T[] { … }); 指向类型为T的数组对象 C++17后支持
+
+sharde_ptr<Person[]>sp5(new Person[5]{3,4.5,6,7});
+
+5).shared_ptr< T > sp6(NULL, D()); //空的shared_ptr，接受一个D类型的删除器，使用D释放内存
+
+shared_ptr<Person> sp6(NULL, Destruct());
+
+6).shared_ptr< T > sp7(new T(), D()); //定义shared_ptr,指向类型为T的对象，接受一个D类型的删除器，使用D删除器来释放内存
+
+sharde_ptr<Person> sp7(new Person(77), Destruct());
+```
 **4.3 初始化 及 赋值**
 **4.4 主动释放对象、重置**
 **4.5 交换**
