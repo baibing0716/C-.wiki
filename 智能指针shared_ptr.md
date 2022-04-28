@@ -146,3 +146,76 @@ std::swap(p1, p2);                                     //交换p1、p2的管理�
 p1.swap(p2);                                           //交换p1、p2的管理对象, 原对象的引用计数不变
 ```
 <hr/>
+
+## 5. 智能指针shared_ptr的使用陷阱
+当A中有B的sharde_ptr<B>, B中有A的shared_ptr<A>的时候; shared_ptr作为被管控的对象的成员时，使用不当会因交叉引用造成无法释放资源!
+```
+#include <iostream>
+#include <string>
+#include <memory>
+
+class B;
+
+class A {
+public:
+    A() {
+        cout << "AAA : 构造函数"  <<endl; 
+    }
+    ~A() {
+        cout << "AAA : 析构函数"  <<endl; 
+    } 
+    void setAMemeber(shared_ptr<B> b) {
+        this->m_b = b;
+    }
+private:
+    sharde_ptr<B> m_b;
+};
+
+class B {
+public:
+    B() {
+        cout << "BBB : 构造函数"  <<endl; 
+    }
+    ~B() {
+        cout << "BBB : 析构函数"  <<endl; 
+    } 
+    void setBMemeber(shared_ptr<A> a) {
+        this->m_a = a;
+    }
+private:
+    sharde_ptr<A> m_a;
+};
+
+void useTrap()
+{
+    shared_ptr<A> spa(new A());
+    shared_ptr<B> spb(new B());
+  
+    //陷阱用法
+    spa->setAMember(spb);
+    spb->setBMember(spa);
+    
+    cout << "spa.usecount() = " << spa.use_count() << endl;
+    cout << "spb.usecount() = " << spb.use_count() << endl;
+    //此时spa、spb的引用计数均为2
+}
+
+int main()
+{
+    useTrap();
+    system("pause");
+    return 0;
+}
+```
+输出结果：<br/>
+AAA : 构造函数<br/>
+BBB : 构造函数<br/>
+
+结果分析：<br/>
+为什么没有调到A、B的析构原因：
+spa、spb的引用计数为2，在useTrap函数调用之后其spa、spb的引用计数为1, 所以未调用A、B的析构函数<br/>
+
+_**结论：所以在使用shared_ptr智能指针时，要注意避免对象交叉使用智能指针的情况！ 否则会导致内存泄露！**_
+<hr/>
+
+
