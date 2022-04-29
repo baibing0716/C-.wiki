@@ -243,3 +243,7 @@ BBB : destruct func
 AAA : construct func
 BBB : construct func
 ```
+<hr>
+
+结论分析：<br>
+**A中有B的智能指针，B中有A的智能指针，只能有单方获得管理**
