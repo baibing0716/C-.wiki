@@ -225,4 +225,21 @@ void useTrap()
    //pa.setBMemeber(pb);
    pb.setAMember(pa);
 }
+输出结果: (1)
+AAA : construct func
+BBB : construct func
+BBB : destruct func
+AAA : destruct func
+
+//注释下一句 即注释pb.setAMember(pa)  
+输出结果：(2)
+AAA : construct func
+BBB : construct func
+AAA : destruct func
+BBB : destruct func
+
+//两句都不注释
+输出结果: (3)
+AAA : construct func
+BBB : construct func
 ```
