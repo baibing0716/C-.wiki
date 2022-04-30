@@ -55,6 +55,77 @@ spb = nullptr;                //然后将spb置为空
 
 # 智能指针weak_ptr对shared_ptr的改进体现
 ```
+class B;
 
+class A {
+public:
+    A() {
+        cout << "AAA : construct func"  <<endl; 
+    }
+    ~A() {
+        cout << "AAA : destruct func"  <<endl; 
+    } 
+    void setBMember(shared_ptr<B> b) {
+        this->m_b = b;
+        //必要的时候 将m_b转化为一个shared_ptr
+        shared_ptr<B> sptemp;
+        sptemp = this->m_b.lock();
+ 
+        cout << "weak_ptr convert shared_ptr call use_count() res = " << sptemp.use_count() << endl;
+        sptemp = nullptr;
+    }
+private:
+    weak_ptr<B> m_b;
+};
+
+class B {
+public:
+    B() {
+        cout << "BBB : construct func"  <<endl; 
+    }
+    ~B() {
+        cout << "BBB : destruct func"  <<endl; 
+    } 
+    void setAMember(shared_ptr<A> a) {
+        this->m_a = a;                                  //将shared_ptr赋值给weak_ptr
+
+    }
+private:
+    shared_ptr<A> m_a;
+};
+
+void useTrap()
+{
+    shared_ptr<A> spa(new A());
+    shared_ptr<B> spb(new B());
+  
+    //陷阱用法
+    spa->setBMember(spb);
+    spb->setAMember(spa);
+    
+    cout << "spa.usecount() = " << spa.use_count() << endl;
+    cout << "spb.usecount() = " << spb.use_count() << endl;
+    //此时spa、spb的引用计数均为1
+}
+
+int main()
+{
+    useTrap();
+    system("pause");
+    return 0;
+}
 ```
+
+输出结果：<br/>
+AAA : construct func<br/>
+BBB : construct func<br/>
+weak_ptr convert shared_ptr call use_count() res = 3<br/>
+spa.usecount() = 2<br/>
+spb.usecount() = 1<br/>
+BBB : destruct func<br/>
+AAA : destruct func<br/>
+
+**结论分析：<br/>**
+**当两个类相互包含对方类的shared_ptr的时候，其中一个类中成员变量必须使用weak_ptr否则易造成内存泄漏<br/>**
+<hr/>
  
