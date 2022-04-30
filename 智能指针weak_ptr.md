@@ -52,6 +52,43 @@ cout << "[weak_ptr]wp1.use_count() = " << wp1.use_count() << endl;
 spb = nullptr;                //然后将spb置为空
 
 ```
+## 5. weak_ptr托管对象数量的判断
+### 5.1 通过wp.use_count()判断或者获取
+### 5.2 通过wp.expired()函数判断当前weak_ptr智能指针是否还有托管的对象，有则返回false，无则返回true
+```
+weak_ptr<int> g_wp1;
+void fun()
+{
+   if(!g_wp1.expired())
+   {
+      cout << "[weak_ptr]g_wp1 is valid!" << endl;
+      return;
+   }
+   cout << "[weak_ptr]g_wp1 is expire and invalid!" << endl;
+
+   return;
+}
+void test()
+{
+    auto sp1 = make_shared<int>(42);
+    g_wp1 = sp1;
+    fun();
+    cout << "first time call fun()" << endl;
+   
+}
+int main()
+{
+    test();
+    fun();
+    return 0;
+}
+```
+输出结果：<br/>
+[weak_ptr]g_wp1 is valid!<br/>
+first time call fun()<br/>
+[weak_ptr]g_wp1 is expire and invalid!<br/>
+
+<hr/>
 
 # 智能指针weak_ptr对shared_ptr的改进体现
 ```
