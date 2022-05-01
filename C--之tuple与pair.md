@@ -48,6 +48,57 @@ p1 = make_pair<name, age>;                         //现在的p1的类型为 str
 pair<int, string> p1;
 p1 = make_pair<20, "luffy">;                       //利用make_pair来初始化p1
 ```
-3.4 pair对象之间的赋值
+### 3.4 pair对象之间的赋值
+```
 pair<int, int> p1(6, 6);
 pair<int, int> p2 = p1;                           //利用p1来对p2进行初始化赋值
+```
+<hr/>
+
+# 二、tuple是一个固定大小的不同类型值的集合，是泛化的std::pair。
+```
+pair<T1, T2> p1; 
+tuple<T1, T2, ..., Tn> t1;                       //其中n是确定的
+```
+## 1. tuple的头文件
+```
+#include<tuple>
+```
+## 2. tuple的创建及初始化
+tuple<T1, T2, T3, T4> t1;                                      //创建空的tuple对象
+tuple<T1, T2, T3, T4> t2(1, "ID1001", "浦东", "166666666");    //创建tuple对象并初始化
+tuple<T&> t3(ref&);                                           //tuple对象类型可以为引用且用引用对其初始化
+make_tuple<T1, T2> t4(v1, v2);                                //make_pair创建tuple对象并初始化
+
+## 3. tuple对象的类型为引用的特别说明
+```
+string name;
+tuple<string&, int> t1(name, 20);                             //t1的第一个参数类型必须为引用类型才能对name进行赋值
+//对tuple对象的第一个参数及string&进行赋值
+get<0>.(t1) = "luffy";
+cout << "name = " << name << endl;
+```
+输出结果：<br/>
+name = luffy
+## 4. tuple对象的操作说明
+### 4.1 tuple对象的等价结构体
+```
+struct person
+{
+   string name;
+   int age;
+   char *addr;
+};
+等价tuple
+tuple<string, int, char*> t1;
+```
+### 4.2 获取tuple集合中元素的个数、及集合元素的值
+```
+//获取元素的个数
+tuple<int, char, double> t(10, 'A', 3.14);
+cout << "tuple element's count = " << tuple_size<decltype(t)>::value << endl;
+//获取tuple对象元素的值可以通过get<索引>(tuple对象名)方法进行获取；
+cout << "tuple first element" << get<0>(t) << endl;
+cout << "tuple second element" << get<1>(t) << endl;
+cout << "tuple third element" << get<2>(t) << endl;
+```
