@@ -35,7 +35,7 @@ cout << "p2.second = " << p2.second << endl;
 string name = p1.sencond;                           //通过p1.second赋值给某字符串
 cout << "name = " << name << endl;
 ```
-3.3 make_pair构造新的pair类型对象
+### 3.3 make_pair构造新的pair类型对象
 ```
 (1) make_pair的用法1
 pair<int, string> p1;                              //原本的p1的类型为 int string
