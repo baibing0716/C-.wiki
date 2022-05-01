@@ -26,3 +26,28 @@ pair<int, int> p1;                                     //定义空的pair结构
 pair<int, int> p2(3, 5);                               //用特定的值初始化pair结构
 pair<int, int> p3(p2);                                 //用拷贝构造函数初始化pair结构
 ```
+### 3.2 pair成员的访问及赋值
+```
+pair<string, string> p1("luffy", "Jinya");
+cout << "p1.first = " << p1.first << endl;
+cout << "p2.second = " << p2.second << endl;
+
+string name = p1.sencond;                           //通过p1.second赋值给某字符串
+cout << "name = " << name << endl;
+```
+3.3 make_pair构造新的pair类型对象
+```
+(1) make_pair的用法1
+pair<int, string> p1;                              //原本的p1的类型为 int string
+string name = "luffy";
+int age = 20;
+p1 = make_pair<name, age>;                         //现在的p1的类型为 string int
+```
+```
+(2)利用make_pair对空的pair对象赋值
+pair<int, string> p1;
+p1 = make_pair<20, "luffy">;                       //利用make_pair来初始化p1
+```
+3.4 pair对象之间的赋值
+pair<int, int> p1(6, 6);
+pair<int, int> p2 = p1;                           //利用p1来对p2进行初始化赋值
