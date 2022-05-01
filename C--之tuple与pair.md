@@ -102,3 +102,49 @@ cout << "tuple first element" << get<0>(t) << endl;
 cout << "tuple second element" << get<1>(t) << endl;
 cout << "tuple third element" << get<2>(t) << endl;
 ```
+### 4.3 tuple不支持迭代，只能通过元素索引(或tie解包)进行获取元素的值。但是给定的索引必须是在编译器就已经给定，不能在运行期进行动态传递，否则将发生编译错误
+```
+for(int i = 0; i < 3; i++)
+   cout << get<i>(t) << " ";
+cout << endl;                                //编译失败
+```
+### 4.4 tuple元组获取其某个index的类型
+```
+tuple<string, int> tp("luffy", 20);
+tuple_element<1, decltype(tp)>::type age;  //tuple_element第一个为元素的index 第二个通过decltype来推导类型
+age = get<1>(tp);                          //将age 赋值为 元组tp的第一个index的值
+cout << "age is "  << age << endl;    
+```
+### 4.5 利用tie进行对tuple和pair进行解元素的
+```
+tuple<int, string, int, string> t;
+t = make_tuple(22, "luffy", 44, "Japan");
+string name, addr;
+int age, areaCode;
+tie(age, name, areaCode, addr) = t;
+cout << "age = " << age << endl;
+cout << "name = " << name << endl;
+cout << "areaCode = " << areaCode << endl;
+cout << "addr = " << addr << endl;
+```
+### 4.6 有时候tuple包含的多个元素时只需要其中的一个或两个元素，如此可以通过std::ignore进行变量占位，这样将会忽略提取对应的元素。
+```
+tuple<int, string, int, string> t;
+t = make_tuple(22, "luffy", 44, "Japan");
+string name, addr;
+int age, areaCode;
+tie(age, name, std::ignore, std::ignore) = t;
+cout << "age = " << age << endl;
+cout << "name = " << name << endl;
+cout << "areaCode = " << areaCode << endl;
+cout << "addr = " << addr << endl;
+
+以上这不会打印areaCode的值 及 addr的值
+age = 22
+name = luffy
+areaCode =
+addr = 
+```
+### 4.7 tuple元素对引用的使用
+```
+```
