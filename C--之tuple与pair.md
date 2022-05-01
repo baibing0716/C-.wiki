@@ -65,10 +65,12 @@ tuple<T1, T2, ..., Tn> t1;                       //其中n是确定的
 #include<tuple>
 ```
 ## 2. tuple的创建及初始化
+```
 tuple<T1, T2, T3, T4> t1;                                      //创建空的tuple对象
 tuple<T1, T2, T3, T4> t2(1, "ID1001", "浦东", "166666666");    //创建tuple对象并初始化
 tuple<T&> t3(ref&);                                           //tuple对象类型可以为引用且用引用对其初始化
 make_tuple<T1, T2> t4(v1, v2);                                //make_pair创建tuple对象并初始化
+```
 
 ## 3. tuple对象的类型为引用的特别说明
 ```
