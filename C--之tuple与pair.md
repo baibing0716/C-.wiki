@@ -149,4 +149,34 @@ addr =
 ```
 ### 4.7 tuple元素对引用的使用
 ```
+    tuple<string, int, float> t1("luffy", 88, 92.5);
+    string name;
+    int height;
+    float weight;
+    auto t2 = make_tuple(std::ref(name), std::ref(height), std::ref(weight)) = t1;
+
+    cout << "Before change:" << endl;
+    cout << name << "--" << height << "--" << weight << ";" << endl;
+
+    //修改引用的值
+    name = "beijing";
+    height = 200;
+    weight = 107.4;
+    cout << "After Change:" << endl;
+    cout << "name = " << get<0>(t2) << ", ";
+    cout << "height = " << get<1>(t2) << ", ";
+    cout << "weight = " << get<2>(t2) << endl;
+
+
+    cout << "name = " << get<0>(t1) << ", ";
+    cout << "height = " << get<1>(t1) << ", ";
+    cout << "weight = " << get<2>(t1) << endl;
 ```
+
+输出结果：<br/>
+Before change:<br/>
+luffy--88--92.5;<br/>
+After Change:<br/>
+name = beijing, height = 200, weight = 107.4<br/>
+name = luffy, height = 88, weight = 92.5<br/>
+<hr/>
