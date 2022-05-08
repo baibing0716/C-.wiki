@@ -65,7 +65,7 @@ cout << lambda() << endl;
 混合捕获 ： 显示捕获的变量必须使用和默认捕获不同的方式捕获
 ```
 #### 2.1.2 () 参数列表
-#### 2.1.3 muteable 关键字
+#### 2.1.3 mutable 关键字
 ```
 int a = 0;
 auto lambda = [=]()mutable{a = 11; cout << a << endl;};
@@ -86,3 +86,55 @@ return 0;
 
 ## 3. Lambda表达式本质
 编译器将该Lambda表达式翻译成一个未命名类的未命名对象。该类含有一个重载的函数调用运算符。
+```
+值捕获本质：
+int main()
+{
+    int a = 10;
+    int b = 20;
+    auto lambda_fun = [=](const int c)->int{return a + c;};
+    int c = lambda_fun(b);
+}
+class anonymousClass
+{
+    public:
+      anonymousClass(int a):m_var(a){}                               //形参对应要捕获的变量
+      //该调用函数【仿函数】的返回值、形参、函数体都与Lambda表达式一致
+      int operator()(const int c)
+      {
+          return a + c;
+      }
+    private:
+      int m_var;                                                     //数据对应值捕获的变量
+};
+```
+
+结论：<br/>
+lambda表达式产生的类不含有默认构造函数、赋值运算符、及默认析构函数。<br/>
+因为不含默认构造函数，因此要想使用这个类必须提供一个实参。<br/>
+默认情况下，由lambda产生类当中的调用运算符是一个const成员函数。<br/>
+所以值捕获的值不能修改。如果加上mutable相当于去掉const。这样上面的很多限制就能讲通了。<br/>
+
+```
+引用捕获本质：
+int main()
+{
+    int a = 10;
+    int b = 20;
+    auto lambda_fun = [&](const int c)->int{return a + c;};
+    int c = lambda_fun(b);
+}
+class anonymousClass
+{
+    public:
+      //该调用函数【仿函数】的返回值、形参、函数体都与Lambda表达式一致
+      int operator()(const int c)
+      {
+          return a + c;
+      }
+};
+```
+结论：
+lambda采用引用捕获的方式，编译器可以直接使用该引用而无须在lambda对象产生的类中将其存储为数据成员。
+
+唯一需要注意的是，变量将由程序负责确保执行时引用的对象确实存在。
