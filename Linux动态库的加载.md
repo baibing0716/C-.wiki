@@ -26,6 +26,7 @@ void *dlopen(const char* filename, int flag);
 2. flag
 
 详解flag 分为三个方面
+
 （1）如何解析
 
 RTLD_LAZY: 在dlopen返回前，对于动态库中的**未定义的符号**不执行解析（只对函数引用有效，对于变量引用总是立即解析）
