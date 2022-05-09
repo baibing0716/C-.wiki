@@ -19,6 +19,7 @@ struct divide
        return denominator/divisor;                 //分母 除数
    }
 };
+
 上述的三种可调用对象虽然类型，但共享了同一种调用方式:
 int (int, int);
 ```
