@@ -197,15 +197,161 @@ T g_TemplateMinus(T a, T b)
 
 int main()
 {
-    function<int(int, int)> f = g_TemplateMinus<int>;    //将普通全局函数包装成通用格式 并为通用的格式重命名为f
+    function<int(int, int)> f = g_TemplateMinus<int>;    //将全局模板函数包装成通用格式 并为通用的格式重命名为f
     cout << f(22, 11) << endl;
     return 0;
 }
 ```
 3.3 包装Lambda表达式
+```
+#include <functional>
+#include <iostream>
+using namespace std;
 
+auto g_LambdaMinus = [](int a, int b){return a - b};
+
+int main()
+{
+    function<int(int, int)> f = g_LambdaMinus;    //将Lambda表达式包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
 3.4 包装类对象
+```
+3.4.1 非模板的函数对象
+#include <functional>
+#include <iostream>
+using namespace std;
+struct Minus
+{
+    int operator()(int a, int b)
+    {
+        return a - b;
+    }
+};
 
+
+int main()
+{
+    function<int(int, int)> f = Minus();    //将函数对象包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
+```
+3.4.2 模板的函数对象
+#include <functional>
+#include <iostream>
+using namespace std;
+
+template<typename T>
+struct TemplateMinus
+{
+    T operator()(T a, T b)
+    {
+        return a - b;
+    }
+};
+
+
+int main()
+{
+    function<int(int, int)> f = TemplateMinus<int>();    //将模板函数对象包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
 3.5 包装类内的普通成员函数
+```
+3.5.1 非模板的函数对象
+#include <functional>
+#include <iostream>
+using namespace std;
+class Demo
+{
+public:
+    int Minus(int a, int b)
+    {
+        return a - b;
+    }
+};
 
+
+int main()
+{
+    Demo d;                                 //先声明对象d
+    function<int(int, int)> f = bind(&Demo::Minus, &d, std::placeholders::_1, std::placeholders_2);    //将类内的普通成员函数包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
+```
+3.5.2 模板的函数对象
+#include <functional>
+#include <iostream>
+using namespace std;
+
+
+class TemplateDemo
+{
+public:
+    template<typename T>
+    T Minus(T a, T b)
+    {
+        return a - b;
+    }
+};
+
+
+int main()
+{
+    function<int(int, int)> f = bind(&Demo::Minus<int>, &d, std::placeholders::_1, std::placeholders_2);    //将类内的普通成员函数包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
 3.6 包装类内的静态成员函数
+```
+3.6.1 非模板的函数对象
+#include <functional>
+#include <iostream>
+using namespace std;
+class StaticDemo
+{
+    static StaticMinus(int a, int b)
+    {
+        return a - b;
+    }
+};
+
+
+int main()
+{
+    function<int(int, int)> f = &StaticDemo::StaticMinus;    //将静态成员函数对象包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
+```
+3.6.2 模板的函数对象
+#include <functional>
+#include <iostream>
+using namespace std;
+class StaticTemplateDemo
+{
+    template<typename T>   
+    static T staticTemplateDemo(T a, T b)
+    {
+        return a - b;
+    }
+};
+
+
+int main()
+{
+    **function<int(int, int)> f = &StaticTemplateDemo::staticTemplateDemo<int>;**    //将静态成员模板函数对象包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
