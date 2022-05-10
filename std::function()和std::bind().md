@@ -162,3 +162,50 @@ int main() {
 
 fun为类成员函数指针，所以调用是要通过解引用的方式获取成员函数*fun,即(foo1->*fun)()
 ```
+<hr/>
+
+## 3. std::function<>应用实例
+
+3.1 包装普通函数
+```
+#include <functional>
+#include <iostream>
+using namespace std;
+int g_Minus(int a, int b)
+{
+    return a - b;
+}
+int main()
+{
+    function<int(int, int)> f = g_Minus;    //将普通全局函数包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
+
+3.2 包装模板函数
+```
+#include <functional>
+#include <iostream>
+using namespace std;
+
+template<typename T>
+T g_TemplateMinus(T a, T b)
+{
+    return a - b;
+}
+
+int main()
+{
+    function<int(int, int)> f = g_TemplateMinus<int>;    //将普通全局函数包装成通用格式 并为通用的格式重命名为f
+    cout << f(22, 11) << endl;
+    return 0;
+}
+```
+3.3 包装Lambda表达式
+
+3.4 包装类对象
+
+3.5 包装类内的普通成员函数
+
+3.6 包装类内的静态成员函数
