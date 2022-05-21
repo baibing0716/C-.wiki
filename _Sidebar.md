@@ -1,7 +1,5 @@
-C--11
-
-https://github.com/baibing0716/C-/wiki/C--14
-C--17
-https://github.com/baibing0716/C-/wiki/C--17
-C--20
-https://github.com/baibing0716/C-/wiki/C--20
+# C--11
+# C--14
+# C--17
+# C--20
+# C++智能指针
