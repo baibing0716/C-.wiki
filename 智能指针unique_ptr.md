@@ -139,3 +139,49 @@ if(p1.reset(str))                         //p1接管了str的所有权
 cout << "*str = " << *p1 << endl;         //ERROR 
 cout << "print p1.get() = " << p1.get() << endl;  //p1的地址为0x00000000
 ```
+# 5. std::move与std::forward
+
+## 5.1  std::move的定义和背景
+
+std::move是无条件的将实参强制转换成右值，而std::forward则在某个特定条件下才执行同一个强制类型转换。<br/>
+
+std::move并不进行任何移动，std::forward也不进行任何转发，本质两个是模板函数，是编译期行为，它们在编译期都仅仅是强制类型转换而已。
+
+移动语义： 本质是所有权的转移，减少对象的复制，更加高效
+
+右值引用：它使定位右值的内存位置成为了可能，你甚至可以定义指针指向这片内存。
+
+```
+std::move的源码
+template <typename __Tp>
+constexpr typename std::remove_reference<__Tp>::type&& move(__Tp&& __t) noexcept
+{
+   return static_cast<typename std::remove_reference<__Tp>::type&&> (__t);
+}
+
+//解释如下
+typename std::remove_reference<__Tp>::type&& 整体为函数的返回值类型  参数类型为__Tp&& 为万能引用类型 参数为__t<br/>
+
+constexpr、noexcept为修饰符<br/>
+```
+```
+std::foward的源码
+template <typename __Tp>
+constexpr __Tp&& foward(typename std::remove_reference<__Tp>::type& __t) noexcept
+{
+   return static_cast<__Tp&&>(__t);
+}
+
+template <typename __Tp>
+constexpr __Tp&& foward(typename std::remove_reference<__Tp>::type&& __t) noexcept
+{
+   static_assert(!std::is_lvalue_reference<__Tp>::value, "template argument" "substitute __Tp is lvalue reference");
+   return static_cast<__Tp&&>(__t);
+}
+
+//解释如下 
+返回值类型：constexpr __Tp&& 
+参数类型：typename std::remove_reference<__Tp>::type&& 
+参数：__t
+返回值值类型通过static_cast进行转化
+```
