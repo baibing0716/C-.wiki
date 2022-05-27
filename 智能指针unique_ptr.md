@@ -185,3 +185,19 @@ constexpr __Tp&& foward(typename std::remove_reference<__Tp>::type&& __t) noexce
 参数：__t
 返回值值类型通过static_cast进行转化
 ```
+## 5.2 std::remove_reference
+引用移除
+```
+引用移除的规则
+  A& & 折叠成 A&
+  A& && 折叠成 A&
+  A&& & 折叠成 A&
+  A&& && 折叠成 A&&
+```
+## 5.3 万能引用
+```
+template <typename T>
+void function(T&& param);        //param就是一个万能引用
+
+auto&& a = b;                    //a就是一个万能引用
+```
