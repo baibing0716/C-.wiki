@@ -1,0 +1,14 @@
+# 一. Linux中结构体的宏的特性
+1. 获得结构体(TYPE类型)的变量成员(MEMBER)在此结构体中的偏移量
+```
+#define offsetof(TYPE, MEMBER) ((size_t) &((TYPE *)0)->MEMBER)
+
+解释如下：
+（1）( (TYPE *)0 )                      将0转型为TYPE类型指针，即TYPE类型的指针的地址是0。
+（2）((TYPE *)0)->MEMBER                访问结构中的数据成员。
+（3）&( ( (TYPE *)0 )->MEMBER )         取出数据成员的地址。由于TYPE的地址是0，这里获取到的地址就是相对MEMBER在TYPE中的偏移。
+（4）(size_t)(&(((TYPE*)0)->MEMBER))    结果转换类型。对于32位系统而言，size_t是unsigned int类型；对于64位系统而言，size_t是unsigned long类型。
+```
+```
+
+```
