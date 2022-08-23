@@ -55,10 +55,71 @@ getopt函数族
 函数原型：
     int getopt(int argc, char * const argv[], const char *optstring);
 函数解释：
-| 左对齐 | 右对齐 | 居中对齐 |
-| :-----| ----: | :----: |
-| 单元格 | 单元格 | 单元格 |
-| 单元格 | 单元格 | 单元格 |
+    函数功能 ： 用来解析命令行选项参数，只适用于短选项：-d /root； _**不能解析长选项--arch, --help等**_
+    argc:      通过命令行传给main函数参数的个数
+    argv:      通过命令行传给main函数参数组成的字符串指针数组
+    optstring: 选项字符串。用来告诉getopt可以解析哪些选项，哪些选项需要参数以及函数返回值等（字符后面紧跟一个冒号则需要参数，而两个则表示参数可选） 
+    返回值：    如果成功返回选项字母；命令行解析完毕返回-1；
+               如果选项未定义，则提示错误信息，并返回'?';
+               如果参数缺失，第一个字符是':'则返回':', 否则返回'?'
+
+optstring参数的解释：
+    单个字符，表示没有参数
+
+    单个字符紧跟1个冒号，表示必须有参数,格式：-d xxx或者-dxxx
+
+    单个字符紧跟2个冒号，表示参数可选,格式：-dxxx
+
+optstring的实例：
+    Char *optstring="ab:c::";
+
+    说明：此选项指定了三个选项，分别为'a'、'b'、'c'。其中
+
+    a选项无需参数，格式：-a即可
+
+    b选项必须有参数，格式：-d xxx
+
+    c选项参数可选，格式：-c ooo
+
+变量名称                 作用
+
+Char *optarg            指向当前选项参数的指针
+
+Int optind              用来记录当前已遍历选项的索引，方便下次调用时直接找到下一个选项
+
+Int opterr              正常情况，解析失败会有错误信息，如果不需要此错误信息，将opterr置0即可
+
+Int optopt              最后一个未知选项
+
+getopt实例如下：
+
+#include <stdio.h>
+#include <unistd.h>
+#include <getopt.h>
+void main(int argc, char **argv)
+{
+        int flags, opt;
+
+        while((opt = getopt(argc, argv, "ab:c::")) != -1){
+
+                switch(opt){
+                case 'a':
+                        printf("Input %d parameter is -a=%s\n", optind, optarg);
+                        break;
+                case 'b':
+                        printf("Input %d parameter is -b=%s\n", optind, optarg);
+                        break;
+                case 'c':
+                        printf("Input %d parameter is -c=%s\n", optind, optarg);
+                        break;
+                default:
+                        printf("Not match!!!");
+                }
+        }
+
+        return ;
+
+}
 (2) getopt_long函数族
 函数原型如下：
 #include <getopt.h>
