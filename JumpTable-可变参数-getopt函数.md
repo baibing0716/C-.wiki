@@ -55,8 +55,10 @@ getopt函数族
 函数原型：
     int getopt(int argc, char * const argv[], const char *optstring);
 函数解释：
-Name | Academy | score
-- | :-: | :-:
+| 左对齐 | 右对齐 | 居中对齐 |
+| :-----| ----: | :----: |
+| 单元格 | 单元格 | 单元格 |
+| 单元格 | 单元格 | 单元格 |
 (2) getopt_long函数族
 函数原型如下：
 #include <getopt.h>
