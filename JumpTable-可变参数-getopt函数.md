@@ -52,7 +52,11 @@ average(5, 5, 7, 8, 21, 4); //第一个参数表示可变参数的个数
 getopt函数族
 ```
 (1) getopt函数
-  
+函数原型：
+    int getopt(int argc, char * const argv[], const char *optstring);
+函数解释：
+Name | Academy | score
+- | :-: | :-:
 (2) getopt_long函数族
 函数原型如下：
 #include <getopt.h>
