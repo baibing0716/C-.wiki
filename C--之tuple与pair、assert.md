@@ -231,3 +231,30 @@ name = luffy, height = 88, weight = 92.5<br/>
 由于没有this指针的额外开销，因此静态成员函数与类的全局函数相比，速度上会有少许的增长<br/>
 
 调用静态成员函数，可以用成员访问操作符(.)和(->)为一个类的对象或指向类对象的指调用静态成员函数<br/>
+
+# 五 assert断言
+## 5.1 assert函数
+```
+1. 函数原型(库函数)
+   void assert(int expression);
+   如果expression == 0 或者 false，assert会把函数名，源代码文件名、当前行号发送给标准错误stderr，然后调用abort()终止执行
+
+2. assert函数发生在运行时期
+
+3. 所以assert函数通常应用于debug版本中
+
+4. void assert(int expression && "自定义断言字符串");
+```
+## 5.2 static_assert
+```
+1. 关键字
+  static_assert(bool_constexpr, message);
+
+  bool_constexpr是指布尔常量表达式，这里有两个含义，首先是布尔表达式，这点和assert要求相同。其次需要是常量表达式，常量表达式的意思是表达式的值是可以在编译阶段确定的，比如上面说的sizeof(void*) >= 8 就是一个常量表达式。
+ 
+  message是断言失败时打印的错误提示
+
+2. static_assert 是关键字，在编译期进行检查；
+ 
+   assert为库函数，发生在运行期。
+```
