@@ -1,3 +1,4 @@
 https://blog.csdn.net/you_fathe/category_11996608.html<br/>
 定时器实现方案 https://blog.csdn.net/you_fathe/article/details/126687984 <br/>
 内存泄漏检测组件 https://blog.csdn.net/you_fathe/article/details/127044375<br/>
+池式结构组件 https://blog.csdn.net/qq_37717687/article/details/122961599 <br/>
