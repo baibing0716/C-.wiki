@@ -47,6 +47,15 @@ unordered_map<int, string> m5(m3.begin(), m3.end());
 ```
 class A {
 public:
+  A (int n) 
+  {
+      val   = n;
+      pdata = new int[n];
+      for (int i = 0; i < n; i++) 
+      {
+          pdata[i] = i;
+      }
+  }
   A(const A& a1):num(a1.num)       //拷贝构造函数深度复制----重新对类内的指针进行了申请空间
   {
       this->pdata = new int[num];
@@ -63,5 +72,11 @@ private:
   int num;
   int *pdata;
 };
+
+int main()
+{
+    A a1(10);
+    A a2(std::move(a1));
+}
 ```
 
