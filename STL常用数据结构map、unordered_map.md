@@ -79,4 +79,24 @@ int main()
     A a2(std::move(a1));
 }
 ```
+### 2.3 迭代器
+```
+iterator begin() ;              //返回指向 unordered_map 首元素的迭代器。若 unordered_map 为空，则返回的迭代器将等于 end() 。
+
+const_iterator cbegin() const ; //同上
+
+iterator end() ;               //返回指向 unordered_map 末元素后一元素的迭代器。此元素表现为占位符；试图访问它导致未定义行为。
+
+const_iterator cend() const;  //同上
+
+int main()
+{
+     unordered_map<int, string> m1 = {{1, "This"}, {2, "is"}, {3, "an"}, {4, "apple"}};
+     for (auto it = m1.begin(); it != m1.end(); it++) {
+         cout << it->first << " " << it->second << endl;
+     }
+}
+```
+
+
 
