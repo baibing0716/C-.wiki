@@ -26,7 +26,7 @@ int div(int a, int b)
 //定义一个函数指针数组 【即就是JumpTable】
 int (*opt_fun[])(int, int) = {add, sub, multi, div};
 
-//通过opt_fun[index]调用不同的函数，减少了switch case或者 if else分支
+//通过opt_fun[index](int, int);调用不同的函数，减少了switch case或者 if else分支
 ```
 可变参数
 ```
