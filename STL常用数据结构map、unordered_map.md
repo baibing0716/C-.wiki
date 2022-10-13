@@ -176,5 +176,10 @@ int main()
     v.emplace_back(4.4);                  //但v.emplace_back(5); 错误 (1) explicit关键字  (2)注释掉 explicit那句也不行，没有对应的构造函数，emplace利用构造函数插入对象，所以不会产生临时对象
 } 
 ```
-
+### 2.7 查找定位
+```
+\\定位
+    T& at( const Key& key );             //返回到拥有等于 key 的关键的元素被映射值的引用
+    
+```
 
