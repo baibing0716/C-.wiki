@@ -97,6 +97,84 @@ int main()
      }
 }
 ```
+### 2.4 检查容器的大小及判断容器是否为空
+```
+bool empty() const ;              //检查容器是否无元素，即是否 begin() == end()
+size_type size() const ;          //返回容器中的元素数，即 std::distance(begin(), end())
+size_type max_size() const ;      //返回根据系统或库实现限制的容器可保有的元素最大数量，即对于最大容器的 std::distance(begin(), end()) 
+```
+### 2.5 unordered_map的Ops
+```
+\\插入
+   \\insert的四种插入方式
+   (1)std::pair<iterator,bool> insert( const value_type& value );  //插入value
 
+   (2)iterator insert( const_iterator hint, value_type&& value )   //插入 value ，以 hint 为应当开始搜索的位置的非强制建议。
+
+   (3)void insert( InputIt first, InputIt last );                  //插入来自[first, last)范围的元素
+
+   (4)void insert( std::initializer_list<value_type> ilist );      //插入按照初始化列表的方式
+
+   \\emplace插入
+   (1)std::pair<iterator,bool> emplace( Args&&… args );            //容器中无拥有该关键的元素，则插入以给定的 args 原位构造的新元素到容器。
+
+   (2)iterator emplace_hint( const_iterator hint, Args&&… args );  //插入新元素到容器，以 hint 为应当放置新元素位置的建议。原位构造元素，即不进行复制或移动操作
+  
+   (3)pair<iterator, bool> try_emplace(const key_type& k, Args&&… args); //若容器中已存在等价于 k 的关键，则不做任何事
+
+   (4)std::pair<iterator, bool> insert_or_assign(const key_type& k, M&& obj); //若等价于 k 的键已存在于容器中，则赋值 std::forward(obj) 给对应于键 k 的 mapped_type 。若键不存在，则如同用 insert 插入从 value_type(k, std::forward(obj)) 构造的新值
+
+\\删除元素（key、pos、iterator）
+  
+  \\从容器擦除所有元素。此调用后 size() 返回零
+  void clear();
+  
+  \\移除位置pos的元素
+  iterator erase( iterator pos );
+  
+  \\移除范围 [first; last) 中的元素，它必须是 *this 中的合法范围
+  iterator erase( const_iterator first, const_iterator last );
+  
+  \\移除键等价于 key 的元素（如果存在一个）
+  size_type erase( const key_type& key );
+
+  \\移除键比较等价于值 x 的元素（如果存在一个）
+  size_type erase( K&& x );
+
+\\交换函数（所有权转移）、合并函数
+   void swap( unordered_map& other );         \\将内容与 other 的交换。不在单独的元素上调用任何移动、复制或交换操作
+
+   void merge( std::unordered_map<Key, T, H2, P2, Allocator>& source ); \\试图提取（“接合”） source 中每个元素，并用 *this 的散列函数与键相等谓词插入到 *this 
+```
+### 2.6 emplace和insert的区别:
+```
+
+   emplace不会产生临时变量--原因：emplace是先调用该对象的构造函数生成的对象，再把这个对象插入vector中【使用emplace的前提必须有相应的构造函数】
+
+   insert 产生一个临时变量  插入一个完整的对象到vector容器中
+
+   如何实现其通过emplace插入对象通过构造函数---C++11的特性 std::forward() 及 可变参数模板
+
+struct Demo {
+    int a;
+    float b;
+    explict Demo(int a1):a(a1),b(0.0){}
+    Demo(float b1):a(0),b(b1){}
+    Demo(int a1, float b1):a(a1),b(b1){}
+};
+
+//显示转化 explicit关键字的作用就是防止类构造函数的隐式自动转换 禁止单个参数自动隐私转化为对象如：v.push_back(1);
+//如果不加explicit关键字 其v.push_back(1);     OK
+int main()
+{
+    vector<Demo> v;
+    Demo d(1, 1.1);
+    v.push_back(Demo(1));    
+    v.insert(v.begin(), d);
+    v.emplace_back(v.end(), 2, 2.2);
+    v.emplace_back(3, 3.3);
+    v.emplace_back(4.4);                  //但v.emplace_back(5); 错误 (1) explicit关键字  (2)注释掉 explicit那句也不行，没有对应的构造函数，emplace利用构造函数插入对象，所以不会产生临时对象
+} 
+```
 
 
