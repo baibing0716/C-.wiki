@@ -35,7 +35,69 @@ m.insert(map<int, string>::value_type(1, "student1"));
 
 (6) m[2] = "student2"
 ```
+### 1.2 查找
+```
+//根据key查询，返回值为该关键字的iterator，否则返回指向end的iterator
+iterator find(const key_type& key);
 
+const_iterator find(const key_type& key) const;
+
+//查询关键字为key的元素的个数，非0即1，key的唯一性
+size_t count(const key_type& key)const;
+
+map<char, int> m;
+map<char, int>::iterator it;
+it = m.find('a');
+if (it != m.end()) {
+   cout << "key is " << "a" << "val = " << it->second << endl;
+   m.erase(it);
+}
+```
+
+### 1.3 map删除
+```
+//删除迭代器指向的position,指向下一个position
+iterator erase(iterator pos);
+
+//删除指定范围内的元素，并指向下一个position
+iterator erase(const_iterator first, const_iterator last);
+
+//根据key来删除，返回删除元素的个数，由于map中的key的唯一性，所以返回值只能是0或1
+size_t erase(const key_type& key);
+
+//清空map,清空后map的size = 0
+void clear()
+```
+
+### 1.4 容量查询、比较、交换
+```
+1.4.1 容量查询
+  //查询map是否为空
+  bool empty();
+
+  //查询map的键值对的数量
+  size_t size();
+
+  //查询库或系统对map最大键值对数量的设定
+  size_t max_size();
+
+1.4.2 顺序比较（比较key在map中位置即key的先后顺序）
+  
+  key_compare key_comp()const;
+  
+  map<char, int> m;
+  map<char, int>::key_compare mycomp = m.key_comp();
+  m['a'] = 100;
+  m['b'] = 200;
+  mycomp('a', 'b');           //a在b前故返回为true 否则为false
+1.4.3 两个map的内容互换
+  void map(map& other);
+```
+### 1.5  逻辑比较 > < >= <= ==
+```
+==的时候必须key == key value == value才成立
+其余默认时候以key排序
+```
 # 二、 unordered_map (插入顺序与遍历顺序一致)
 
 ## 优点： 因为内部实现了哈希表(但是是无序的)，因此其查找速度非常的快
