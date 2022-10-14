@@ -8,6 +8,34 @@
 
 适用处：对于那些有顺序要求的问题，用map会更高效一些
 
+### 1.1 map的插入
+```
+//定义map对象
+map<int, string> m;
+
+//map常见插入insert
+//(1) pair方式
+m.insert(pair<int, string>(0, "student0"));
+
+//(2) value_type方式
+m.insert(map<int, string>::value_type(1, "student1"));
+
+//初始化列表插入 void insert(initial_list<value_type> il);
+(3) m.insert({{3, "student3"}, {4, "student4"}});
+
+//在指定位置插入，在不同位置插入，效率不同，因为涉及到红黑树的重排
+//m.insert(const_iterator position, const value_type& val);
+(4) m.insert(m.begin(), pair<int, string>(5, "student5"))
+
+//插入单个键值对，并返回插入位置和成功标志，若插入位置已经存在，则失败
+//pair<iterator, bool>insert(const value_type& val)
+(5)
+  std::pair<std::map<int, string>::iterator, bool> ret;
+  ret = m.insert(pair<int, string>(6, "student"));
+
+(6) m[2] = "student2"
+```
+
 # 二、 unordered_map (插入顺序与遍历顺序一致)
 
 ## 优点： 因为内部实现了哈希表(但是是无序的)，因此其查找速度非常的快
