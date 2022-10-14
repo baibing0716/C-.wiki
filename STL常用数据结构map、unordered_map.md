@@ -180,6 +180,24 @@ int main()
 ```
 \\定位
     T& at( const Key& key );             //返回到拥有等于 key 的关键的元素被映射值的引用
-    
-```
 
+    T& operator[]( const Key& key );     //返回到映射到等于 key 的键的值的引用，若这种键不存在则进行插入
+
+    T& operator[]( Key&& key );          //返回到映射到等于 key 的键的值的引用，若这种键不存在则进行插入
+
+\\检查容器中是否有键等价于 key 的元素
+    bool contains( const Key& key ) const;    //存在: true   不存在:false
+
+\\查找
+    size_type count( const Key& key ) const;  //返回拥有比较等于指定参数 key 的关键的元素个数，因为此容器不允许重复故返回值要么是 1 要么是 0 ;
+
+    size_type count( const K& x ) const;      //返回键比较等价于指定参数 x 的元素数;
+
+    iterator find( const Key& key );          //寻找键等于 key 的元素;
+
+\\返回容器中所有键等于 key 的元素范围 (不常用)
+    std::pair<iterator,iterator> equal_range( const Key& key );                      //范围以二个迭代器定义，指向所需范围的首元素
+
+    std::pair<const_iterator,const_iterator> equal_range( const Key& key ) const;    //范围以二个迭代器定义，指向所需范围的尾元素
+```
+### 2.8 HashMap中桶接口、哈希策略、观察器等后续用到再补充，不常用。
