@@ -9,3 +9,4 @@ Linux基础组件 https://blog.csdn.net/you_fathe/category_11996608.html <br/>
 零拷贝 https://blog.csdn.net/qq_41076734/article/details/124714012（DMA direct memory access） <br/>
 
 Reactor模型https://blog.csdn.net/wlddhj/article/details/123872275<br/>
+零拷贝 
