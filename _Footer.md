@@ -6,3 +6,4 @@ epool详解 https://blog.csdn.net/tjcwt2011/article/details/125169005 <br/>
 Linux基础组件 https://blog.csdn.net/you_fathe/category_11996608.html <br/>
              https://blog.csdn.net/you_fathe/category_11966597.html <br/>
 跳变实现 https://blog.csdn.net/Appleeatingboy/article/details/119948340<br/>
+零拷贝 https://blog.csdn.net/qq_41076734/article/details/124714012（DMA direct memory access） <br/>
