@@ -149,3 +149,91 @@ private:
     Node* tail;
 };
 ```
+# 二、Redis采用LFU算法
+
+### 2.1 LFU：最不经常使用(最少次)淘汰算法（Least Frequently Used）。LFU是淘汰一段时间内，使用次数最少的页面。
+
+### 2.2 LFU设计要求
+```
+缓存容量capacity、缓存的key和value均为自然数（可以为0，代码中单独处理）
+
+读缓存func get(key int) int：
+
+  （与lru相同）
+   
+  key已存在，返回对应value
+  
+  key不存在，返回-1
+
+写缓存func put(key int, value int)：
+
+  key已存在，修改对应value
+
+  key不存在，写入该组缓存，若写入前缓存容量已达上限，则应淘汰使用次数最少的缓存（记其使用次数为n）；
+  
+  若使用次数为n的缓存数大于一个，则淘汰最久未使用的缓存（即，此时遵守lru规则）
+```
+### 2.3 LFU的数据结构
+```
+typedef struct LFUCache {
+   unordered_map<key, val> hm1;       //到频数==frequency次，最近使用的一个映射
+   unordered_map<key, val> hm2;       //Node和Node使用的frequency的一个映射
+   unordered_map<key, val> hm3;       //key和Node之间的映射
+   list<type> l;                      //双向链表，维护使用次数及上一次的使用时间
+   int capacity;                      //容量
+};
+```
+### 2.4 LFU的伪码
+```
+读缓存
+
+  存在：（记节点frequency为n）
+
+    若存在其他frequency = n+1的节点，则将节点移动到所有frequency = n+1的节点的前面；
+
+    否则，若存在其他frequency = n的节点，且当前节点不是最近节点，则将节点移动到所有frequency = n的节点的前面；
+
+    否则，不移动节点（该情况下，节点就应该呆在它现在的位置）
+
+    更新recent
+
+    更新count
+
+    将节点frequency +1
+
+    返回节点的value
+
+  不存在：返回-1
+
+写缓存
+
+  key存在
+ 
+    参考读缓存——key存在，额外修改对应的value即可
+ 
+  不存在：
+ 
+    若当前缓存容量已达上限：
+
+    淘汰尾部的缓存节点（记节点freq为n）
+
+    若不存在其他freq = n的节点，则将recent置空
+
+    更新cache
+
+    更新count
+
+    构造新节点：key，value，frequency = 1
+
+    是否存在其他frequency = 1的节点：
+
+    存在：插入到它们的前面
+ 
+    不存在：插入链表尾部
+
+    更新recent
+  
+  更新cache
+
+  更新count
+```
