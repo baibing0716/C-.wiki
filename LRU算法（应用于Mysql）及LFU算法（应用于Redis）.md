@@ -61,3 +61,91 @@ Key不存在:
           将新的节点插入链表头部
           新增key到新的节点的映射关系
 ```
+### 1.5 LRU code实现
+```
+//使用双向链表 + 哈希表 实现
+typedef struct Node{
+    int m_key;
+    int m_value;
+    struct Node* pre;
+    struct Node* next;
+    struct Node(int key, int val) : m_key(key), m_value(val), pre(nullptr), next(nullptr){}
+}Node;
+
+class LRUCache
+{
+public:
+    //构造函数
+    LRUCache(int size, int capacity) : m_size(size), m_capacity(capacity) 
+    {
+        head = New Node();
+        tail = New Node();
+        head->next = tail;       
+        tail->pre = head;
+    }
+    //删除当前节点
+    Node* deleteCurrentNode(Node* cur)
+    {
+        cur->next->pre = cur->pre;
+        cur->pre->next = cur->next; 
+        return cur;
+    }
+    //移动节点到最前面，在head和head->next节点之间插入节点
+    void moveToHead(Node* cur)
+    {
+        Node* back = head->next;
+        head->next = cur;
+        cur->pre   = head;
+        back->pre  = cur;
+        cur->next  = back;
+    }
+    //是否为当前最近使用的节点
+    void makeRecently(Node* cur)
+    {
+        Node* tmp = deleteCurrentNode(cur);
+        moveToHead(tmp);
+    }
+    //读缓冲根据key
+    int getCache(int key)
+    {
+        //k存在
+        int ret = -1;
+        if (hashmap.find(key) != hashmap.end()) {
+            Node* tmp = map[key];
+            makeRecently(tmp);
+            ret = tmp->m_value;
+        }
+        return ret;
+    }
+    //写缓冲
+    void putCache(int key, int val)
+    {
+        auto it = hashmap.find(key);
+        if (it != hashmap.end()) {
+            //创建新节点
+            Node* tmp = new Node(key, val);
+            hashmap[key] = tmp;
+            //把新缓冲页添加到双向链表头
+            moveToHead(tmp);
+            //判断是否溢出
+            m_size++;
+            if (m_size > m_capacity) {
+                hashmap.erase(tail->prev->m_key);
+                deleteCurrentNode(tail->prev);
+                --m_size;
+            }
+        } else {
+            //更改节点的值
+            Node* tmp = it->second;
+            tmp ->m_value = val;
+            makeRecently(tmp);
+        }
+    }
+private:
+    int m_size;
+    int m_capacity;
+    unordered_map<int, Node*> hashmap;
+    Node* head;
+    Node* tail;
+};
+```
