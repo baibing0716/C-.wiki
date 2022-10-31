@@ -22,7 +22,8 @@ void *dlopen(const char* filename, int flag);
 
 参数：
 
-1. 动态库链接的文件名 *.so
+1. 要打开的动态库链接的文件名（可包含路径） *.so
+
 2. flag
 
 详解flag 分为三个方面
@@ -55,9 +56,13 @@ RTLD_DEEPBIND:  在搜索全局符号前先搜索库内的符号，避免同名�
 ```
 函数原型： void* dlsym(void* handle,const char* symbol);
 
-参数1：为dlopen的返回值 参数2:symbol就是要求获取的函数的名称，函数返回值是void*,指向函数的地址，供调用使用
+参数1：为dlopen的返回值 参数2:symbol就是要求获取的函数的名称
+
+函数返回值是void*, 指向函数的地址，供调用使用
 
 解释：dlsym根据动态链接库操作句柄(pHandle)与符号(symbol),返回【符号】对应的地址。
+
+     通俗讲 根据pHandle与symbol（常量字符串---即函数名称），返回其symbol（函数名称）对应的调用地址
 
 假设动态库中包含void mytest()函数
 
