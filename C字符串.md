@@ -19,6 +19,27 @@ char c2 = 'A' + 1;  //表示的字符B
 双引号的作用：引得是字符串 末尾会加'\0'《====》 也可以理解为常量字符串指针
 ```
 ## 1.2 自定义字面量
+```
+#include <iostream>
+using namespace std;
+
+//输出结果得归一化---都按m的单位输出
+long double operator"" _mm(long double value){return value / 1000;}
+long double operator"" _m(long double value){return value;}
+long double operator"" _km(long double value){return value * 1000;}
+
+int main()
+{
+    cout << "unit is mm " << 1.0_mm << endl;
+    cout << "unit is m "  <<  1.0_m << endl;
+    cout << "unit is km "  <<  1.0_km << endl;
+}
+
+输出结果：
+0.001
+1
+1000
+```
 # 二、字符串
 ## 2.1 C语言字符串
 ## 2.2 C++字符串
