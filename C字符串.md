@@ -17,6 +17,24 @@ char c2 = 'A' + 1;  //表示的字符B
 %d                  //65或66
 
 双引号的作用：引得是字符串 末尾会加'\0'《====》 也可以理解为常量字符串指针
+
+1.1.2 原始字面量
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+int main()
+{
+   string normal_str = "First str.\n Second str.\n Third str.\n";          //会识别转义字符
+   string raw_str1   = R("First str.\n Second str.\n Third str.\n");       //不识别转义字符
+   string raw_str2   = R"foo(First str.)foo";                              //输出First str. 前后的字符串必须保持一致
+   string raw_str3   = R("First str.                                       
+                          Second str.
+                          Third str.");               
+   return 0;
+}
+结论： string str = R"XXXX(字符串)XXXX"; 圆括号中是什么就是什么，格式内容都保留原封不动
 ```
 ## 1.2 自定义字面量
 ```
