@@ -61,3 +61,15 @@ int main()
 # 二、字符串
 ## 2.1 C语言字符串
 ## 2.2 C++字符串
+```
+string类 头文件 #include <string>
+
+string转化为 char* char[]-------data()函数、c_str()函数
+
+char* char[]转化为string-------直接赋值即可 
+   
+```
+<hr/>
+```
+stringstream类 头文件 #include <sstream>
+```
