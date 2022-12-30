@@ -73,3 +73,80 @@ char* char[]转化为string-------直接赋值即可
 ```
 stringstream类 头文件 #include <sstream>
 ```
+
+# 三、字符串转Int， Int转字符串的算法实现
+```
+ans = 7 num = 1 factor = 10
+ans = 17 num = 0 factor = 100
+23转换为16进制 = 17
+ans = 1 num = 3 factor = 10
+ans = 31 num = 0 factor = 100
+49转换为16进制 = 31
+ans = 0 num = 101 factor = 2
+ans = 2 num = 10 factor = 4
+ans = 2 num = 1 factor = 8
+ans = 10 num = 0 factor = 16
+1011转换为10进制 = 10
+
+30
+1010bwx1150244@szvpafsw00003:~/workspace/private/leetcode$ vi toNBase.cpp
+int toNBase(int num, int base)
+{
+    int ans = 0, factor = 1;    // 转换后的结果 转换的因子
+    while(num) {
+        ans += factor * (num % base); // 转换后的结果base
+        num /= base; // 转换后结果base
+        factor *= 10;  // 10表示前base
+        cout << "ans = " << ans << " num = " << num << " factor = " << factor << endl;
+    }
+    return ans;
+}
+
+// 将n进制下的数字转为10进制
+int to10Base(int num, int base)
+{
+    int ans = 0, factor = 1;
+    while(num) {
+        ans += factor * (num %10);
+        num /= 10;
+        factor *= base;
+        cout << "ans = " << ans << " num = " << num << " factor = " << factor << endl;
+    }
+    return ans;
+}
+
+// 将10进制转为n进制递归实现
+vector<int> v;
+void displayInBase(int num, int base)
+{
+    if (num == 0) {
+        return ;
+    }
+    displayInBase(num/base, base);
+    v.push_back(num % base);
+}
+
+// 用C语言的函数
+void test()
+{
+    char buffer[20] = "1010";
+    char* stop;
+
+    // 将buffer的字符串转化为n进制的数字
+    int num = strtol(buffer, &stop, 3); //转化了stop以3进制
+    cout << endl << num << endl;
+
+    //将10进制转化为n进制
+    //itoa(num, buffer, 3);
+    cout << buffer;
+}
+int main()
+{
+    cout << "23转换为16进制 = " << toNBase(23, 16) << endl;
+    cout << "49转换为16进制 = " << toNBase(49, 16) << endl;
+    cout << "1011转换为10进制 = " << to10Base(1010, 2) << endl;
+    test();
+    return 0;
+}
+
+```
