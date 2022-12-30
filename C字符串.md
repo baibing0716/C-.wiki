@@ -89,7 +89,8 @@ ans = 10 num = 0 factor = 16
 1011转换为10进制 = 10
 
 30
-1010bwx1150244@szvpafsw00003:~/workspace/private/leetcode$ vi toNBase.cpp
+1010
+bwx1150244@szvpafsw00003:~/workspace/private/leetcode$ vi toNBase.cpp
 int toNBase(int num, int base)
 {
     int ans = 0, factor = 1;    // 转换后的结果 转换的因子
@@ -148,5 +149,112 @@ int main()
     test();
     return 0;
 }
+```
 
+```
+/*
+解法一： 通用解法 长度不相等的字符串, 按照题意进行对齐-----补位
+
+解法二: 双指针解法
+
+字符串转化为数字的通用算法
+int res = 0;
+while(*str != '\0') {
+
+    if (*str > '0' && *str < '9') {
+        res = res * 10 + flag * (*str - '0');       // int flag是为-1 还是 1
+        if (res < INT_MIN && res > INT_MAX) {       // 判断整数是否溢出
+            res = 0;
+            return res;
+        }
+        str++;
+    }
+}
+*/
+#include <string>
+#include <sstream>
+#include <iostream>
+#include <algorithm>
+#include <limits>
+using std::string;
+using namespace std;
+int compareVersion_V1(string version1, string version2)
+{
+    int cnt1 = count(version1.begin(), version1.end(), '.');
+    int cnt2 = count(version2.begin(), version2.end(), '.');
+    cout << cnt1 << " " << cnt2 << endl;
+    while (cnt1 < cnt2)
+    {
+        --cnt2;
+        version1 += ".0";
+    }
+    while (cnt1 > cnt2)
+    {
+        --cnt1;
+        version2 += ".0";
+    }
+    stringstream ss1(version1), ss2(version2);
+    while (getline(ss1, version1, '.') && getline(ss2, version2, '.'))
+    {
+        cout << "ss1 = " << ss1.str() << ";  ss2 = " << ss2.str() << endl;
+        if (stoi(version1) > stoi(version2)) return 1;
+        else if(stoi(version1) < stoi(version2)) return -1;
+    }
+    return 0;
+
+
+}
+
+
+//双指针法
+int compareVersion_V2(string version1, string version2)
+{
+    int i = 0, j = 0;
+    int end = std::max(version1.size(), version2.size());
+    while (i < end || j < end) {
+        //将字符串v1 和 字符串v2 转化成整数进行比较
+        int num1 = 0, num2 = 0;
+        while (i < version1.size() && version1[i] != '.') {
+            num1 = 10 * num1 + (version1[i++] - '0');
+        }
+        while (j < version2.size() && version2[j] != '.') {
+            num2 = 10 * num2 + (version2[j++] - '0');
+        }
+        if (num1 > num2) return 1;
+        if (num1 < num2) return -1;
+        ++i;
+        ++j;
+    }
+    return 0;
+}
+
+//解法三
+int compareVersion_V3(string version1, string version2)
+{
+    stringstream ss1(version1), ss2(version2);
+    int num1, num2;         //提取数字存放的res
+    char c;                 //提取'.'
+    while (ss1.good() || ss2.good())
+    {
+        ss1 >> num1;
+        ss2 >> num2;
+        cout << num1 << " " << num2 << endl;
+        if (num1 > num2) return 1;
+        else if (num1 < num2) {
+            return -1;
+        }
+        num1 = 0, num2 = 0; //置0 为了不影响后续的比较
+        ss1 >> c;           //跳过'.'
+        ss2 >> c;
+    }
+    return 0;
+}
+
+int main()
+{
+    std::cout << "MAXINT = " << INT32_MAX << " MININT" << INT32_MIN << std::endl;
+    string v1 = "1.0", v2 = "1.001";
+    cout << "V1 res = " << compareVersion_V1(v1, v2) << endl;
+    cout << "V2 res = " << compareVersion_V2(v1, v2) << endl;
+}
 ```
