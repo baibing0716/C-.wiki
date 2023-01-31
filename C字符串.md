@@ -70,8 +70,41 @@ char* char[]转化为string-------直接赋值即可
    
 ```
 <hr/>
+
 ```
 stringstream类 头文件 #include <sstream>
+流的本质是一种对象， 流的好处统一了操作标准；不需要直接操作数据只需要操作流即可。
+```
+## 2.4 流的通用性质
+```
+1. 流的状态
+strm::iostate        | strm流的iostate类静态成员，提供了表达式状态的完整功能
+
+strm::badbit         | strm流的badbit类静态成员，指出流已经崩溃
+
+strm::failbit        | strm流的failbit类静态成员，指出流操作失败了
+
+strm::eofbit         | strm流的eofbit类静态成员，指出流达到了文件末尾
+
+strm::goodbit        | strm流的goodbit类静态成员，指出流处于正常状态，未发生任何错误
+
+2. 流的状态判断、get流状态、清除流状态、set流状态 函数
+s.eof()              | 若流s的eofbit置位，则返回true
+
+s.fail()             | 若流s的failbit或badbit置位，则返回true
+
+s.bad()              | 若流s的badbit置位，则返回true
+
+s.good()             | 若流s处于有效状态，则返回true
+
+s.clear()            | 将流s中的所有条件状态位复位，将流的状态设置为有效。
+
+s.clear(flags)       | 根据给定的flags标志位，将流s中对应的条件状态位复位。flags的类型是strm::flags
+
+s.setstate(flags)    | 根据给定的flags标志位，将流s中的对应条件状态位置位。flags的类型是strm::flags
+
+s.rdstate()          | 返回流s的当前条件状态，返回值类型为strm::iostate。
+
 ```
 
 # 三、字符串转Int， Int转字符串的算法实现
