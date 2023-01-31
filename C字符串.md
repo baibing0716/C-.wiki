@@ -106,6 +106,11 @@ s.setstate(flags)    | 根据给定的flags标志位，将流s中的对应条件
 s.rdstate()          | 返回流s的当前条件状态，返回值类型为strm::iostate。
 
 3. *****由于流对象不能够拷贝流状态*****，因此不能将流对象作为形参或返回值，通常情况下*****想要传递流必须以引用的方式*****进行传递和返回
+
+fstream out1, out2;
+out1 = out2;                //ERR 不能对流对象赋值
+ofstream out3(ofstream);    //ERR 不能初始化ofstream参数
+out2 = out3(out2);          //ERR 不能拷贝流对象
 ```
 
 # 三、字符串转Int， Int转字符串的算法实现
