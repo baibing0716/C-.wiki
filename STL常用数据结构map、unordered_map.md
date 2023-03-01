@@ -99,6 +99,18 @@ void clear()
 ```
 ==的时候必须key == key value == value才成立
 其余默认时候以key排序
+
+###1.6 获取map的key、value
+```
+auto it = map.begin();
+cout << "key:" << it->first <<" value:" <<it->second << " ";
+注意点：
+（1）it->first及it->second后边没有括号
+（2）当value为一个结构时，直接输出it->second会报错
+error: no match for 'operator<<' (operand types are 'std::basic_ostream<char>' and 'AFCaliData')
+         cout << "key:" << it->first <<" value:" <<it->second << " ";
+操作符不匹配 “<<” ，操作符的基本数据类型应该为std::basic_ostream<char> 而现在为自定义类型AFCaliData
+```
 ```
 # 二、 unordered_map (插入顺序与遍历顺序一致)
 
