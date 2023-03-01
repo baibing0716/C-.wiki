@@ -14,8 +14,10 @@
 map<int, string> m;
 
 //map常见插入insert
-//(1) pair方式
-m.insert(pair<int, string>(0, "student0"));
+//(1) pair方式 模板需要指定具体的类型
+m.insert(pair<int, string>(0, "student0")); 
+// make_pair则不需要指定 make_pair为一个函数
+m.insert(std::make_pair(0, "student"));
 
 //(2) value_type方式
 m.insert(map<int, string>::value_type(1, "student1"));
