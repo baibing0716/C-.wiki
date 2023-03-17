@@ -19,8 +19,8 @@ bool cmpFun(int value)
 # 3.浮点数
 ```
 fpclassify(arg) 将浮点arg 分类成如下的几个宏
-(1) FP_INFINITE    无限
-(2) FP_NAN         NAN
+(1) FP_INFINITE    无限  1.0 / 0.0
+(2) FP_NAN         NAN   0.0 / 0.0
 (3) FP_NORMAL      正规
 (4) FP_ZERO        0
 (5) FP_SUBNORMAL   次正规 不常用
