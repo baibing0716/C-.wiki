@@ -164,4 +164,57 @@ struct  sockaddr {
 };
 sockaddr的缺陷：sa_data把目标地址和端口信息混在一起了
 ```
+# 五、网络通信 IP地址、Port都必须转化为NBO（Network Bytes Orders网络字节序）
+```
+主机字节序：可视化的数据都是主机字节序
 
+// 通常的写法如下：
+struct sockaddr_in Addr;
+bzero(&Addr, sizeof(Addr));     // 初始化
+Addr.sin_family = AF_INET;      // 固定（IPV4通信）
+
+// IP地址赋值有三种方式
+(1) inet_aton("18.10.5.34", &Addr.sin_addr);                  // 与之对应的将网络地址转化为主机地址 char* str = inet_ntoa(Addr.sin_addr);
+
+(2) Addr.sin_addr.s_addr = inet_addr("18.10.5.34");
+
+(3) Addr.sin_addr.s_addr = htons(INADDR_ANY); 或              // INADDR_ANY随机IP地址
+    Addr.sin_addr.s_addr = INADDR_ANY;
+
+// 端口的赋值方式有两种
+（1） #define PORT_NUMBER 8888
+    Addr.sin_port = htons(PORT_NUMBER);
+
+ (2) 0(随机端口)
+    Addr.sin_port = htons(0); 或
+    Addr.sin_port = 0;
+
+// 对应port、IP的网络字节序的填写是否为INADDR_ANY、0【随机值】， 取决于socketfd是否为源socket，若为源socket则可以赋值为随机值
+
+目标的IP、Port必须填写设计的IP、Port不能为随机值
+
+NBO network bytes orders 网络字节序（规定为大端字节序） 保持传输的一致性
+HBO host    bytes orders 主机字节序（分为大端字节序、小端字节序）
+
+大端字节序：
+地址增长 ...... 0x1001   0x1002   0x1003   0x1004 ......        【0x1001 低位地址  0x1004 高位地址】
+数据存储        12       34       56       78                   【12     数据高位  78     数据低位】
+
+验证大端还是小端字节序
+#include <stdio.h>
+int main()
+{
+    int num = 0x12345678;
+    char *p = NULL;
+    // 取出的是内存中的低位地址
+    p = (char*)&num;          
+    if (*p == 0x78) {         // 数据位 与 地址位 存储和存放 一致（高位地址存高位数据 低位地址存低位数据） 小同
+        printf("little end bytes orders!\n");
+    }
+    if (*p == 0x12) {         // 低位地址 存储的高位数据 大端字节序
+        printf("big end bytes orders!\n");
+    }
+    printf("%0x\n", *p);
+    return 0;
+}
+```
