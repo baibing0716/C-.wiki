@@ -61,9 +61,67 @@ read 读取的返回值的字节数 < 预读取的nbytes原因：
 
 ssize_t recvmsg(int sockfd, struct msghdr* msg, int flags);
 
-ssize_t sendmsg(int sockfd, struct msghdr* msg, int flags);
+ssize_t sendmsg(int sockfd, const struct msghdr* msg, int flags);
 
+传递的消息结构：
+struct msghdr {
+    void*         msg_name;            // socket地址 对于UDP而言需要（无连接所以需要指定） TCP可以设置NULL
+    socklen_t     msg_namelen;         // socket地址的长度
+    struct iovec* msg_iov;             // 分散的内存块
+    int           msg_iovlen;          // 分散内存块的数量
+    void*         msg_control;         // 指向辅助数据的起始位置
+    socklen_t     msg_controllen;      // 辅助数据的大小
+    int           msg_flags;           // 复制函数中的flags参数，并且在调用过程当中更新
+};
 
+// 单个IO分散内存块的定义（缓冲区）
+struct iovec {
+    void *iov_base; // 内存起始地址
+    size_t iov_len; // 这块内存的长度
+}
+
+// msg_name指向的是struct sockaddr_in
+struct sockaddr_in {
+    sa_familiy_t    sin_family;      // 地址族 Address Family(AF_INET)  【协议族PF_INET】
+    uint16_t        sin_port;        // 16位 TCP、UDP端口号（网络端口号） 【对应主机端口号】
+    struct in_addr  sin_addr;        // IP地址（网络IP地址）             【对应主机IP地址】
+    char            sin_zero[8];     // 字节对齐
+};
+
+struct in_addr {
+    In_addr_t       s_addr;          //IP地址
+};
+
+// msg_control指向的是struct cmsghdr
+struct cmsghdr {
+    size_t cmsg_len;                 // 长度
+    int    cmsg_level;               // 原始协议级别
+    int    cmsg_type;                // 原始协议类型
+    unsigned char cmsg_data[];       // 数据
+};
+
+（1）msg_iov 和 msg_iovlen 指定输入输出缓冲区数据（即iovec结构类型的数组），类似writev/readv的第二个参数、第三个参数
+
+（2）msg_control msg_controllen 及 msg_name mgs_namelen对于sendmsg是一个值参数 对于recvmsg却是值-结果参数
+
+（3）值传递的flag 和 指针传递的 msg_flags
+ 
+     sendmsg情况下： 忽略msg_flags（不起作用）成员，直接使用flags指定的参数驱动发送处理；
+
+MSG_BCAST：它的返回条件是本数据包作为【链路层广播】 【Target IP 地址是一个广播地址】。
+           与 IP_RECVD-STADDR 套接字选项相比，本标志是用于判定一个 UPD 数据包是否发往某个广播地址的更好方法。
+
+MSG_MCAST：它的返回条件是本数据报作为【链路层多播收取】。
+
+MSG_TRUNC：本标志的返回条件是本【数据报被截断】，也就是说，内核预备返回的数据超过进程事先分配的空间（所有 iov_len 成员之和）。
+
+MSG_CTRUNC：本标志的返回条件是本数据报的【辅助数据被截断】，也就是说，内核预备返回的辅助数据超过进程事先分配的空间（msg_controllen）。
+
+MSG_EOR：本标志的返回条件是返回数据结束一个逻辑记录。TCP 不使用本标志，因为它是一个字节流协议。
+
+MSG_OOB：本标志绝不为 TCP 带外数据返回。它用于其他协议族（如 OSI 协议族）。
+
+MSG_NOTIFICATION：本标志由 SCTP 接收者返回，指示读入的消息是一个事先通知，而不是数据消息。
 ```
 
 # 三、TCP协议套接字的读写 recv/send
@@ -76,6 +134,7 @@ ssize_t recv(int sockfd, viod *buf, size_t len, int flags);
 
 ssize_t send(int sockfd, const void *buf, size_t len, int flags);
 
+相较于read、write函数而言：只是增加了flags作用，对于数据的读写增加了控制
 ```
 # 四、UDP协议套接字的读写 recvfrom/sendto
 ```
