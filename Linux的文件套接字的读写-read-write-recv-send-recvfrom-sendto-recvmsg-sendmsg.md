@@ -134,7 +134,13 @@ ssize_t recv(int sockfd, viod *buf, size_t len, int flags);
 
 ssize_t send(int sockfd, const void *buf, size_t len, int flags);
 
-相较于read、write函数而言：只是增加了flags作用，对于数据的读写增加了控制
+（1）相较于read、write函数而言：只是增加了flags作用，对于数据的读写增加了控制
+
+（2）用于建立了连接的socketfd，也就是包含connect函数且调用成功的进程
+
+（3）send从缓冲区往socketfd对应的文件上写数据， buff为缓冲区的起始地址 len代表缓冲区大小
+
+     recv从socketfd对应的文件上读取数据到buff中，每次预读取的大小为len
 ```
 # 四、UDP协议套接字的读写 recvfrom/sendto
 ```
@@ -145,5 +151,17 @@ ssize_t send(int sockfd, const void *buf, size_t len, int flags);
 ssize_t recvfrom(int sockfd, void* buf, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addrlen);
 
 ssize_t sendto(int sockfd, const void* buf, size_t len, int flags, const struct sockaddr* dest_addr, socklen_t addrlen);
+
+// flags 这三组函数都是一致的 UDP无连接的所以需要指定其 对端的通信地址
+
+sendto函数想sockfd上写入数据，buf和len参数分别指定写缓冲区的位置和大小，dest_addr参数指定接收端的socket地址，addrlen参数则指定该地址的长度。
+
+recvfrom读取sockfd上的数据，buf和len参数分别指定缓冲区的位置和大小。因为UDP通信没有连接的概念，所以我们读取数据都需要获取发送端的socket地址。
+
+struct  sockaddr {
+　　sa_family_t  sa_family;　         //地址族，最常用的是"AF_INET"(IPV4)和"AF_INET6"(IPV6);　
+　　char         sa_data[14]；　　    //包含套接字中的目标地址和端口信息;
+};
+sockaddr的缺陷：sa_data把目标地址和端口信息混在一起了
 ```
 
