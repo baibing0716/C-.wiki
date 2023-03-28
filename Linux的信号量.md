@@ -76,6 +76,7 @@ int sem_getvalue(sem_t* sem, int pshared, unsigned int val);
 （4）只有当 A semVal = 2 两个线程才不会被阻塞 其余情况都会阻塞
 
 示例如下： 线程2 先执行 线程1 后执行 可以保证多个线程的执行顺序
+如下的示例 如改为一个信号量的话，无法保证两个线程执行的先后顺序，因为信号量资源不确定是哪个线程先得到，是随机的。
 #include<stdio.h>
 #include<sys/unistd.h>
 #include<semaphore.h>
