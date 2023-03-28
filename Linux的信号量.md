@@ -34,7 +34,7 @@ Posix信号量：    （a）信号量值 >= 0 常用于线程间同步  （b）�
 Systema V信号量：（a）信号量是一个集合对应一个结构，信号量只是结构中的一个字段 (b) 头文件 #include <sys/sem.h>
 ```
 # 二、Posix信号量
-##  2.1 Posix无名信号量
+##  2.1.1 Posix无名信号量多线程之间的使用
 ```
 无名信号量必须是多进程（线程）共享变量，即无名信号量 和 无名信号保护的共享变量 都是多进程（线程）的共享变量
 
@@ -120,6 +120,128 @@ int main()
     return 0;
 }
 ```
+## 2.1.2 无名信号量在共享内存同步时的使用
+```
+#include<stdio.h>
+#include<stdlib.h>
+#include<errno.h>
+#include<semaphore.h>
+#include<sys/unistd.h>
+#include<sys/types.h>
+#include<sys/stat.h>
+#include<sys/mman.h>
+#include<fcntl.h>
+#define nloop 100
+int main(int argc, char** argv)
+{
+    sem_t sem;
+    int num = 0;
+    //int fd = open("./log.txt", O_RDWR | O_CREAT, 0644);  // 普通文件作为映射区
+    int fd = open("/dev/zero", O_RDWR, 0644);              // 匿名文件作为映射区
+    if (fd < 0) {
+        printf("open file failed fd = %d\n", fd);
+        return -1;
+    }
+    write(fd, &num, sizeof(int));
+    // close(fd) 必须要放在其建立映射关系后 若在mmap之前会有段错误 XXXXX
+    void* ptr = mmap(NULL, sizeof(int),  PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    close(fd);
+    if (0 != sem_init(&sem, 1, 1)) {
+        printf("semphore init failed.\n");
+        return -1;
+    }
+    int* cnt = (int *)ptr;
+    if (fork() == 0) {
+        for (int i = 0; i < nloop; ++i) {
+            sem_wait(&sem);
+            (*cnt)++;
+            printf("child process cnt %d\n", *cnt);
+            sem_post(&sem);
+        }
+        return 0;
+    } else if (fork() > 0) {
+        for (int i = 0; i < nloop; ++i) {
+            sem_wait(&sem);
+            (*cnt)++;
+            printf("parent process cnt %d\n", *cnt);
+            sem_post(&sem);
+        }
+        return 0;
+    } else {
+        printf("fork error!\n");
+        return -1;
+    }
+
+}
+
+```
 ##  2.2 Posix有名信号量
 
 # 三、SystemV信号量
+## 3.1 由内核维护信号量集合（生命周期：随着内核）
+```
+    struct ipc_perm {
+        key_t            key;                  // key 通过ftok生成 或者直接设定为int 给SystemV 消息队列 共享内存的函数提供
+        uid_t            uid;                  // User ID
+        gid_t            gid;                  // Group ID
+        uid_t            cuid;                 // 创建者 User ID
+        gid_t            cgid;                 // 创建者 Group ID
+        unsigned short   mode;                 // 权限标志
+        unsigned short   seq;                  // 内核维护的序列号
+    };
+    struct sem {
+        ushort           semval;               // 信号量的值
+        short            sempid;               // 最后一次返回该信号量的进程ID号
+        ushort           semncnt;              // 等待semval大于当前值的进程个数
+        ushort           senzcnt;              // 等待semval = 0的进程数
+    };
+    struct semid_ds {
+        struct ipc_perm  sem_perm;              // 信号量集的操作权限
+        struct sem*      sem_base;              // 信号量集数组的首地址
+        unsigned short   sem_nsems;             // 数组的个数
+        time_t           sem_otime;             // 最后一次的修改时间
+        time_t           sem_ctime;             // 成功的创建时间
+    };
+    
+    struct sembuf {
+        short            sem_num;               // 除非是一组信号量 否则 sem_num = 0
+        short            sem_op;                // 信号量在一次操作中需要改变的数据 两个数 -1（sem_wait操作） +1 (sem_post操作)
+        short            sem_flg;               // 通常为SEM_UNDO OS的跟踪信号，当进程在终止时未释放信号量 OS自己释放
+    };
+```
+## 3.2 信号量集的接口
+```
+头文件：
+    #include <sys/sem.h>
+
+// 创建或获取一个信号量组   成功：返回信号量集semID  失败：返回-1
+int semget(key_t key, int nsems, int semflg);
+
+// 对信号量数组进行操作（遍历数组可对单个信号量进行PV操作） 改变信号的值 成功：返回0  失败：返回-1
+int semop(int semID, struct sembuf* semArray, size_t count);
+
+// 对信号量数组进行控制
+int semctl(int semID, int index, int cmd, ...);
+
+nsems: 表示的创建信号量数组时，创建信号量的个数
+index: 表示信号量数组中的index
+cmd： 
+      IPC_STAT                           // 读取信号量集的数据结构 struct semid_ds 存储在semun联合类型中buf参数 
+      IPC_SET                            // 设置信号量集的数据结构 struct semid_ds 传递在semun联合类型中buf参数
+      IPC_RMID                           // 删除整个信号量数组从内存中
+      SETALL                             // 设置所有信号量的值
+      SETVAL                             // 设置某个信号量的值
+      GETALL                             // 返回所有信号的值
+      GETVAL                             // 返回某个信号量的值
+      GETNCNT                            // 返回正在等待资源的进程数目
+      GETZCNT                            // 返回正在等待完全空闲的资源的进程数码
+      GETPID                             // 返回最后一个执行sem_op操作(PV)的进程的PID
+
+省略的第四个参数：
+      union semun {
+          int                val;        // 单个信号量的set get
+          unsigned short*    array;      // 多个信号量的set get
+          struct semid_ds*   buf;        // GET 、SET 信号量集属性
+          struct seminfo*    __buf;      // IPC信息缓冲区信息
+      };
+```
