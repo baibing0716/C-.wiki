@@ -213,14 +213,43 @@ int main(int argc, char** argv)
 ```
 头文件：
     #include <sys/sem.h>
+/*
+作用：创建或获取一个信号量组 
 
-// 创建或获取一个信号量组   成功：返回信号量集semID  失败：返回-1
+参数：
+   key      ftok的返回值 也可以设定为一个unsigned int值
+   nsems    表示信号集中信号量个数
+   semflg   与创建文件权限位一致
+
+返回值：
+   成功：返回信号量集semID  失败：返回-1
+*/
 int semget(key_t key, int nsems, int semflg);
 
-// 对信号量数组进行操作（遍历数组可对单个信号量进行PV操作） 改变信号的值 成功：返回0  失败：返回-1
+/*
+作用： 对信号量集中的信号量进行PV操作， 从而改变信号量集中信号量的值
+
+参数：
+       semID: semget的返回值
+       semArr: 信号量集数组
+       count： 数组的个数
+
+返回值：
+       成功：返回0  失败：返回-1
+*/
 int semop(int semID, struct sembuf* semArray, size_t count);
 
-// 对信号量数组进行控制
+/*
+作用： 对信号量集中单个信号量的操作
+
+参数：
+      semID: semget的返回值
+      index: 信号量集中某个信号量的下标索引
+      cmd:   操作命令
+      ...：  semun联合中的一种
+返回值：
+       成功：返回0  失败：返回-1
+*/
 int semctl(int semID, int index, int cmd, ...);
 
 nsems: 表示的创建信号量数组时，创建信号量的个数
