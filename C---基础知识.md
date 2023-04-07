@@ -1,15 +1,15 @@
 # 一、两个经典的例子---二级指针
-## 1.1 二级指针表示二维数组的首地址（二维表：如邻接表）
+## 1.1 二级指针可表示指针数组（二维表：如邻接表）
 ```
 \\ 由于传入的命令个数不可知，将传递的cmd存储在string数组中
 getCmdArgv(const vector<string>& vecArgs, char** argv)
 {
    int argsLens = vecArgs.size();
-   char** arrArgv = new char* [argsLen];
+   char** arrArgv = new char* [argsLen];                       // new 数组指针
    vector<string>::const_iterator it = vecArgs.begin();
    for (; it != vecArgs.end(); it++) {                         // 遍历数组
-       string tmpArgs = (*it);                                 // 取出一个单独的字符串
-       arrArgv[i] = new char[tmpArgs.size()];                  // 给每一个子串 申请内容
+       string tmpArgs = (*it);                                 // 取出一个单独的字符串    第一次解引用取出的是该指针指向的地址
+       arrArgv[i] = new char[tmpArgs.size()];                  // 给每一个子串 申请内容   第二次解引用取出的是数组指向的值  
        memcpy(arrArgv[i], tmpArgs.c_str(), tmpArgs.size());    // 拷贝赋值
        i++;
    }
