@@ -118,5 +118,99 @@ old var = 20 After modify var = 30
 (2) 实参指针存的内容的拷贝给形参一份，所以两个指针值相同 int* ptr = p;  
 (3) 如果修改了ptr的地址 然后修改内容，并不会对实参p产生任何影响
 ```
-# 二. 一级指针两个函数之间共享的是【实参指针指向的内容（data）】
-# 三. 二级指针两个函数之间共享的是【实参的地址另一个指针】，如果共享了指针的话，就能传递任意结构的数据
+# 二. 一级指针和二级指针传参的区别 
+```
+一级指针两个函数之间共享的是【实参指针指向的内容（data）】
+二级指针两个函数之间共享的是【实参的地址另一个指针】，如果共享了指针的话，就能传递任意结构的数据
+```
+# 三、指针函数的引入问题和思考
+## 3.1 简单函数的引入
+```
+char* getStr()
+{
+    char dst[20];
+    strcpy(dst, "hello");
+    return dst;                    // 返回值为局部变量的地址 原因dst的生命周期只在该函数内有效
+}
+int main(int argc, char** argv)
+{
+   printf("-----%s-----", getStr());
+   return 0;
+}
+编译警报：
+warning: function returns address of local variable [-Wreturn-local-addr]
+-----null-----
+```
+<hr/>
+## 3.2 如果对不明显的nullptr地址操作会引入段错误
+```
+char* getStr()
+{
+    char dst[20];
+    strcpy(dst, "hello");
+    return dst;                    // 返回值为局部变量的地址（栈上数据） 原因dst的生命周期只在该函数内有效
+}
+int main(int argc, char** argv)
+{
+   printf("-----%s-----", getStr()); 
+   char* ptr = getStr();          // assign 不会报错
+   (*ptr)++;                      // 会报错 segmentation fault
+   puts(ptr);                     // 会报错
+   return 0;
+}
+// 对一个空地址进行操作会发生段错误
+```
+<hr/>
+
+## 3.3 解决以上引入的问题
+```
+(1) dst数组声明为全局变量、静态局部变量、常量字符串（全局区和静态区 生命周期整个进程结束）
+
+(2) dst数组的内存分配在堆上 （程序员自己释放）
+char* getStr()
+{
+    static char dst[20];
+    strcpy(dst, "hello");
+    return dst;                    // 返回值为静态局部变量的地址（静态数据去） 生命周期：整个进程
+}
+int main(int argc, char** argv)
+{
+   printf("-----%s-----", getStr()); 
+   char* ptr = getStr();          
+   (*ptr)++;                      
+   puts(ptr);                     // iello
+   return 0;
+}
+```
+<hr/>
+3.4 指针函数应用举例
+```
+// 对原串进行了修改删除空格 抽取字符
+char* delspace(char* srcStr)
+{
+    // 采用快慢指针的思路 fast探路 
+    char* head = srcStr;                  // 保存原串的头指针以便返回值
+    char* fast = srcStr;                  
+    while(*fast) {
+        if ((*fast) != ' ') {
+           *srcStr= *fast;               // 当发现不是空格*src的字符 被*fast的字符由起始点开始覆盖
+           srcStr++;                     // 这三句话可由一句话代替 (1)*srcStr++ = *fast++;  (2)*(srcStr++) = *(fast++);
+           fast++;  
+        } else {
+            fast++;
+        }
+    }
+    *srcStr= '\0';
+    return head;                       // 因为覆盖的时候从index = 0的时候开始覆盖的 所以head能够保存其修改后字符串结果
+}
+int main()
+{
+    char* srcStr = "   how   are you     ";      // char srcStr[] = "   how   are you     ";则不会报错
+    puts(delspace(srcStr));                      // 段错误 因为上一句 srcStr为指针而非数组 
+    puts(srcStr);
+    return 0;
+}
+输出：
+howareyou
+howareyou
+```
