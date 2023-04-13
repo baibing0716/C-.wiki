@@ -142,6 +142,7 @@ warning: function returns address of local variable [-Wreturn-local-addr]
 -----null-----
 ```
 <hr/>
+
 ## 3.2 如果对不明显的nullptr地址操作会引入段错误
 ```
 char* getStr()
@@ -183,7 +184,8 @@ int main(int argc, char** argv)
 }
 ```
 <hr/>
-3.4 指针函数应用举例
+
+## 3.4 指针函数应用举例
 ```
 // 对原串进行了修改删除空格 抽取字符
 char* delspace(char* srcStr)
