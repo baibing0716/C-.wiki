@@ -216,3 +216,29 @@ int main()
 howareyou
 howareyou
 ```
+四、为什么禁用拷贝构造函数、赋值构造函数
+```
+(1) 
+    浅拷贝问题，默认的拷贝构造函数、赋值构造函数存在浅拷贝问题
+(2) 
+    基类拷贝问题
+
+// 浅拷贝问题
+class Base {
+public:
+    Base(int val) : m_Val(val), m_ptr(new char[20]){}
+    virtual ~Base(){ delete m_ptr };
+private:
+    int   m_val;
+    char* m_ptr;
+};
+
+解释：
+    编译器自动添加的Base(const Base& obj){ *this = obj; }, 浅拷贝导致this指针对象、obj指针对象指向的m_ptr的内存是同一块，故析构时存在double-kill的问题
+
+解决方式：
+   （1）自定义拷贝构造函数
+   （2）将m_ptr托管给智能指针 std::shared_ptr<char> m_ptr;
+    (3) Base(const Base& obj) = delete;
+        Base& operator=(const Base& obj) = delete;
+```
