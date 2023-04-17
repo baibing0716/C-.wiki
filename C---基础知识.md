@@ -419,3 +419,176 @@ destruct Derived Class
 （1） 前提 自定义了基类、派生类的拷贝构造函数
 （2） 派生类对象发生拷贝，调用了自定义了派生类的拷贝，但未调用自定义的基类的拷贝，而调用的是编译器默认添加的基类拷贝； 这样二次析构会出问题；
 ```
+# 六、虚函数
+## 6.1 虚函数的访问方式
+```
+1. 通过对象名访问； 静态联编， 调用类型取决于定义对象名的类型
+                   对象类型基类：调用基类的函数 对象类型子类：调用子类的函数
+
+2. 通过指针访问： 取决于【指针所指类型】而非指针本身的类型无关
+
+3. 引用访问：引用的本质是谁就调用最初的谁定义的函数
+```
+<hr/>
+
+## 6.2 虚函数指针和虚函数表
+```
+#pragma once
+#include <iostream>
+#include <cstdio>
+namespace TSTVP {
+    class Base {
+        public:
+            virtual void fun1() {
+                std::cout << "Base::fun1111" << std::endl;
+            }
+            virtual void fun2() {                        
+                std::cout << "Base::fun2" << std::endl;
+            }
+        private:
+            int a;
+    };
+
+    class Derived : public Base {
+        public:
+            virtual void fun1() override {              // Base有两个虚函数 只重载了fun1函数
+                std::cout << "Derived::fun1111" << std::endl;
+            }
+            virtual void fun3() {                      // Derived自己独有以下的虚函数与Base类无关
+                std::cout << "Derived::fun3333333" << std::endl;
+            }
+            virtual void fun4() {
+                std::cout << "Derived::fun4444444" << std::endl;
+            }
+        private:
+            int b;
+    };
+
+    typedef void(*VFPTR)();      // 这样定义函数指针的意义：上面的函数都是这种类型
+
+    void PrintVTable(VFPTR vTable[])
+    {
+        //打印vptr----vTable的首地址 vTable是一个数组 数组的最后一个元素为null
+        std::cout << "vptr addr = " << vTable << std::endl;
+        // 打印每一个vTable的地址
+        for (int i = 0; vTable[i] != nullptr; i++) {
+            printf("第%d个虚函数的地址: %#Xp->", i, vTable[i]);
+            VFPTR fun = vTable[i];              // 函数指针变量赋值
+            fun();
+        }
+        std::cout << std::endl;
+    }
+
+}
+
+int main()
+{
+    Base b;
+    Derived d;
+
+    // 由于vptr vtable都是在有了绑定着对象的 且vptr 4字节 vtable[i] 4字节
+    VFPTR* vBTable = (VFPTR*)(*(int*)&b);
+    PrintVTable(vBTable);
+
+    VFPTR* vDTable = (VFPTR*)(*(int*)&d);
+    PrintVTable(vDTable);
+}
+输出：
+vptr addr = 0x4051f0
+第0个虚函数的地址: 0X403CD0p->Base::fun1111
+第1个虚函数的地址: 0X403D04p->Base::fun2
+
+vptr addr = 0x405200
+第0个虚函数的地址: 0X403D68p->Derived::fun1111
+第1个虚函数的地址: 0X403D04p->Base::fun2
+第2个虚函数的地址: 0X403D9Cp->Derived::fun3333333
+第3个虚函数的地址: 0X403DD0p->Derived::fun4444444
+第4个虚函数的地址: 0X3A434347p->
+```
+<hr/>
+
+## 6.3 虚函数指针、虚表的总结
+```
+1. vptr、v-table都是绑定在具体的对象上，即vptr、v-table的创建都是在对象之后
+
+2. vptr的地址是与对象绑定，与v-table的首地址是没有关系的
+
+3. v-table本质是一个数组，最后一个地址为nullptr，类似字符串的结尾'/0', 表示字符串的结尾
+
+4. 子类v-table：（1） 子类重写父类的虚函数     子类v-table中虚函数的地址v-table[index]会被重写成子类的     如Base::fun1
+                （2） 子类未重写父类的虚函数   子类v-table中会保存从父类的继承的虚函数地址；               如Base::fun2
+                 (3)  子类自己独有的虚函数    存在v-table的后面元素中
+```
+## 6.4 ==析构函数不是虚函数，多态时为什么子类的析构函数得不到调用==
+```
+（1） 首先这种情况的虚函数调用是基于基类指针指向子类的对象的情况下（多态）
+（2） 若函数非virtual,  则函数的调用会根据指针的类型去解析； 
+      若函数virtual,   则函数的调用会根据指针所指的类型去解析；
+class Base {
+public:
+    Base() {
+        cout << "Base construct" << endl;
+    }
+    ~Base() {
+        cout << "Base destruct" << endl;
+    }
+    // 非虚函数
+    void fun1() {
+        cout << "Base fun1111 no no no rewrite" << endl;
+    }
+    // 非虚函数但被重写
+    void fun2() {
+        cout << "Base fun222222222" <<endl;
+    }
+    // 虚函数但未被重写
+    virtual void fun3() {
+        cout << "Base fun3333 no no no rewrite" << endl;
+    }
+    // 虚函数被重写
+    virtual void fun4() {
+        cout << "Base fun444444444" << endl;
+    }
+};
+
+class Derived: public Base {
+public:
+    Derived() {
+        cout << "Derived construct" << endl;
+    }
+    ~Derived() {
+        cout << "Derived destruct" << endl;
+    }
+    // 继承了Base::fun1 (public protected都可以访问)
+    // 子类的重写了同名的Base::fun2
+    void fun2() {
+        cout << "Derived fun222222222" <<endl;
+    }
+    // 在虚表中保存Base::fun3的地址
+    // 虚函数被重写
+    virtual void fun4() {
+        cout << "Derived fun444444444" << endl;
+    }
+};
+int main()
+{
+    Base* b = new Derived();
+    b->fun1();
+    b->fun2();
+    b->fun3();
+    b->fun4();
+    delete b;
+}
+输出：
+Base construct
+Derived construct
+Base fun1111 no no no rewrite
+Base fun222222222
+Base fun3333 no no no rewrite
+Derived fun444444444
+Base destruct
+解释：
+（1）子类析构函数未被调用，因为非virtual会根据指针类型去加载
+（2）fun2虽然被子类重写，但fun2也非virtual根据指针类型还是会调用Base::fun2()
+ (3) 被继承的仍可以继续访问 Base::fun1 和 Base::fun3 因为指针的类型是Base*
+ (4) virtual且被重写的话 调用Derived::fun4
+```
