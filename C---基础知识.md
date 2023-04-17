@@ -414,4 +414,8 @@ destruct Derived Class
 ----destruct Base Class----
 destruct Derived Class
 ----destruct Base Class---
+
+结论：
+（1） 前提 自定义了基类、派生类的拷贝构造函数
+（2） 派生类对象发生拷贝，调用了自定义了派生类的拷贝，但未调用自定义的基类的拷贝，而调用的是编译器默认添加的基类拷贝； 这样二次析构会出问题；
 ```
