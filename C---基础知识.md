@@ -216,7 +216,7 @@ int main()
 howareyou
 howareyou
 ```
-四、为什么禁用拷贝构造函数、赋值构造函数
+# 四、为什么禁用拷贝构造函数、赋值构造函数
 ```
 (1) 
     浅拷贝问题，默认的拷贝构造函数、赋值构造函数存在浅拷贝问题
@@ -237,8 +237,181 @@ private:
     编译器自动添加的Base(const Base& obj){ *this = obj; }, 浅拷贝导致this指针对象、obj指针对象指向的m_ptr的内存是同一块，故析构时存在double-kill的问题
 
 解决方式：
-   （1）自定义拷贝构造函数
+   （1）自定义拷贝构造函数, 对新的this对象，重新申请新的m_ptr的内存
    （2）将m_ptr托管给智能指针 std::shared_ptr<char> m_ptr;
     (3) Base(const Base& obj) = delete;
         Base& operator=(const Base& obj) = delete;
+
+\\ 基类的拷贝构造问题
+class Base {
+public:
+    Base() {
+        cout << "construct Base Class" << endl;
+    }
+    virtual ~Base() {
+        cout << "destruct Base Class" << endl;
+    }
+};
+
+class Derived final: public Base {
+public:
+    Derived() {
+        cout << "construct Derived Class" << endl;
+    }
+    ~Derived() {
+        cout << "destruct Base Class" << endl;
+    }
+    void test () {
+        cout << "hello world" << endl;
+    }
+};
+
+int main()
+{
+    Derived d1;
+    Derived d2(d1);        // 调用编译器自动添加的拷贝构造  Derived(const Derived& d) {*this = d; return *this;}
+    Derived d3 = d1;       // 调用编译器自动添加的拷贝赋值  Derived& operator=(const Derived& d){*this = d; return *this;}
+    d2.test();
+    d3.test();
+}
+输出：
+----construct Base Class----    
+construct Derived Class
+hello world
+hello world
+destruct Derived Class
+----destruct Base Class----     
+destruct Derived Class
+----destruct Base Class----     
+destruct Derived Class
+----destruct Base Class----
+结论：
+（1）只有在栈上创建d1时，会自动调用Base和Derived的构造函数去初始化数据
+（2）在call拷贝构造、赋值构造函数时： 并不会调用构造函数
+（3）通过call拷贝构造、赋值构造函数创建对象后：会调用析构函数
+```
+# 五、构造函数
+## 5.1 构造函数的调用
+```
+（1） 当类的一个对象初始化另一个对象的时候； 如：对象赋值、拷贝对象赋值
+（2） 函数的参数包含： 类对象， 当形参和实参结合的时候，拷贝构造函数会被调用
+（3） 函数的返回值：类对象     函数调用完成后，拷贝构造函数会被调用
+```
+<hr/>
+
+## 5.2 构造函数为什么不能声明为virtual
+```
+（1）  virtual A(){};  
+
+错误的根本原因如下：
+
+在class中所有被声明为virtual的函数都由一个虚函数指针【vptr】-----虚函数表【vtable】管理， 
+
+由虚函数构造成的表来进行动态的绑定（virtual虚函数表为运行时绑定），
+
+而vptr-vtable是存在于实例化的对象中， 也就是vptr-vtable存在依赖于具体的对象已存在； 
+
+（2）  virtual修饰成员函数的意义： 对象（抽象类对象、父类对象、子类对象等等）动态行为
+
+虚函数的作用：多态  （时间线后）
+
+构造函数：创建对象时 （时间线前），
+
+虚构造函数错误点：创建对象 虚函数的机制还没有生成，所以构造函数不能声明为虚函数
+
+```
+## 5.3 构造函数的本质
+```
+构造函数的本质：只是仅仅对数据初始化
+
+创建对象：（1）分配内存（栈或堆） （2）调用构造函数进行初始化
+class Base {
+public:
+    Base() {
+        cout << "----construct Base Class----" << endl;
+    }
+    virtual ~Base() {
+        cout << "----destruct Base Class----" << endl;
+    }
+    Base(const Base& b) {
+        cout << "基类拷贝构造函数" << endl;
+        // (1) 首先为this的地址重新分配内存空间
+        this->m_buf = new char[256];
+        strcpy(this->m_buf, b.m_buf);
+        this->m_val = b.m_val;
+    }
+    Base& operator= (const Base& b) {
+        cout << "基类赋值构造函数" << endl;
+        this->m_buf = new char[256];
+        strcpy(this->m_buf, b.m_buf);
+        this->m_val = b.m_val;
+        return *this;
+    }
+protected:
+    char* m_buf;
+    int   m_val;
+};
+
+class Derived final: public Base {
+public:
+    Derived() {
+        cout << "construct Derived Class" << endl;
+    }
+    ~Derived() {
+        cout << "destruct Derived Class" << endl;
+    }
+    void test() {
+        cout << "hello world" << endl;
+    }
+    Derived(const Derived& b) {
+        cout << "子类拷贝构造函数" << endl;
+        // (1) 首先为this的地址重新分配内存空间
+        this->m_buf = new char[256];
+        strcpy(this->m_buf, b.m_buf);
+        this->m_val = b.m_val;
+    }
+    Derived& operator= (const Derived& b) {
+        cout << "子类赋值构造函数" << endl;
+        this->m_buf = new char[256];
+        strcpy(this->m_buf, b.m_buf);
+        this->m_val = b.m_val;
+        return *this;
+    }
+};
+
+int main()
+{
+    Base b1;
+    Base b2(b1);
+    Base b3 = b1;
+}
+int main()
+{
+    Derived d1;
+    Derived d2(d1);
+    d2.test();
+    Derived d3 = d1;
+    d3.test();
+}
+（1）输出：
+----construct Base Class----    
+基类拷贝构造函数
+基类拷贝构造函数
+----destruct Base Class----     
+----destruct Base Class----     
+----destruct Base Class---- 
+（2）输出：
+construct Derived Class
+----construct Base Class----
+子类拷贝构造函数
+hello world
+----construct Base Class----
+子类拷贝构造函数
+hello world
+destruct Derived Class
+----destruct Base Class----
+destruct Derived Class
+----destruct Base Class----
+destruct Derived Class
+----destruct Base Class---
 ```
