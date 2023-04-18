@@ -592,3 +592,50 @@ Base destruct
  (3) 被继承的仍可以继续访问 Base::fun1 和 Base::fun3 因为指针的类型是Base*
  (4) virtual且被重写的话 调用Derived::fun4
 ```
+## 6.5 多继承下的vptr和v-table
+```
+class A
+{
+    public:
+        virtual void a() { cout << "a() in A" << endl; }    
+        virtual void b() { cout << "b() in A" << endl; }    
+        virtual void c() { cout << "c() in A" << endl; }    
+        virtual void d() { cout << "d() in A" << endl; }    
+};
+
+class B : public A
+{
+    public:
+        virtual void a() { cout << "a() in B" << endl; }    
+        virtual void b() { cout << "b() in B" << endl; }    
+};
+
+class C : public A
+{
+    public:
+        virtual void a() { cout << "a() in C" << endl; }    
+        virtual void b() { cout << "b() in C" << endl; }    
+};
+
+class D : public B, public C
+{
+    public:
+        virtual void a() { cout << "a() in D" << endl; }    
+        virtual void d() { cout << "d() in D" << endl; }    
+};
+
+解释：
+A对象 vptr----->A::a    A::b    A::c    A::d
+
+B对象 vptr----->B::a    B::b    A::c    A::d
+
+C对象 vptr----->C::a    C::b    A::c    A::d
+
+D对象 
+(1) B::vptr----->D::a    B::b    A::c    D::d
+
+(2) C::vptr----->D::a    C::b    A::c    D::d
+
+总结：
+  继承了几个类就有几个虚函数指针
+```
