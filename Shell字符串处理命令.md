@@ -57,10 +57,91 @@
 ## 6. 文本处理三剑客grep sed awk
 ### 6.1 文本过滤 grep
 ```
+grep本身是按行输出
+
+格式： 
+     grep [选项] [pattern] file
+
+选项：
+     -E   支持扩展正则
+
+匹配控制选项：
+     -i   忽略大小写
+     -v   反转匹配的pattern
+
+输出选项
+     -o   只输出查找pattern
+     -n   输出行号
+     -c   打印匹配的行数
+     -l   输出匹配的每一行
 ```
 ### 6.2 文本编辑 sed
 ```
+sed stream editor  对文本进行增删改查（过滤字符串 取出指定行）
+
+sed的工作原理： 从文件中按行读取以后 加载到sed的模式空间 看是否符合pattern 
+               不符合pattern则不输出到屏幕 符合pattern,处理然后输出屏幕
+               源文件单行--->sed模式空间--->pattern--->结果是否符合预期
+sed格式：
+            sed [选项]  [sed内置命令字符] [输入文件]
+选项：
+            -n    通常与sed内置p结合使用 不匹配的不输出了
+            -i    修改的结果写入src文件, 如果不加-i修改的是sed本身的缓存
+            -e    多次编辑，不需要管道符了
+            -r    支持RE
+
+sed内置命令：
+            a     append在指定行后追加
+            d     delete删除指定行
+            i     insert在指定行插入一行或多行文本
+            p     print查看指定行
+            s/pattern/替换内容/g 匹配pattern然后全局替换为想要替换的内容
+
+sed的匹配范围:
+           空地址         全文处理
+           单地址         指定文件某一行
+           /pattern/     符合pattern的每一行  /pattern1/, /pattern2/ 可以串联
+           范围区间       10,20 表示10到20行 10,+5 表示10到15行
+           指定搜索步长    1~2 表示从第1行开始 步长为2的行 如 1 3 5 7 9 2~2 表示从第2行开始，步长为2的行 如 2 4 6 8 10
 ```
+<hr/>
+```
+# 测试文本 luffcity.txt
+My name is change.
+I teach Linux.
+I Like play computer game.
+My website is http://www.pythondoc.com.cn.
+My sister is reading high school.
+
+// sed查看 2-4行内容
+sed -n "2,4p" luffcity.txt
+
+// sed查看 匹配/pattern/的行内容
+sed -n "/linux/p" luffcity.txt
+
+// sed 删除 包含game的行
+sed -n "/game/d" luffcity.txt         ## 只是删除了sed缓冲区的内容，并未对源文件进行修改
+sed -n -i "/game/d" luffcity.txt      ## 必须加 -i 如果想对源文件修改必须加该选项
+sed -n -i "5,$d" luffcity.txt         ## 把源文件从第5行开始到$(表示最后一行) d(sed内置命令) 全部删除
+```
+// sed 替换 模式
+sed "s/你想找的内容/你想替换的内容/g"    全部替换  sed "s/pattern/替换内容/g"
+sed "s#你想找的内容#你想替换的内容#g"    同上      (1)sed "s###"  (2)sed "s@@@"  (3) sed "s///"都可以
+sed "s@你想找的内容@你想替换的内容@g"    同上 
+
+// sed 替换源文件My 为 I
+sed -i "s/My/I/g" luffcity.txt          # -i 修改源文件  s///替换模式
+
+// sed 多次编辑一个文件 把My换为I 把Linux替换Windows
+sed -i -e "s/My/I/g" -e "/s/Linux/Windows/g" luffcity.txt
+
+// sed 插入和追加 行
+sed -i "2a This is new add line1" luffcity.txt      ## 在第2行后追加（新行为第3行）
+sed -i "4i This is new add line2" luffcity.txt      ## 在第4行前追加（新行为第4行）
+sed -i "2a Hello world\n Welcome here!"             ## 在第2行追加2行 
+
+// sed 空地址 表示全范围
+sed -i "a --------" luffcity.txt                    ## 在sed内置命令a后空格 表示空地址 在每一行后面都添加分隔符 --------
 ### 6.3 文本格式化 awk
 ```
 ```
