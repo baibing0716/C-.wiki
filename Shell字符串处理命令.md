@@ -105,6 +105,7 @@ sed的匹配范围:
            指定搜索步长    1~2 表示从第1行开始 步长为2的行 如 1 3 5 7 9 2~2 表示从第2行开始，步长为2的行 如 2 4 6 8 10
 ```
 <hr/>
+
 ```
 # 测试文本 luffcity.txt
 My name is change.
@@ -123,6 +124,7 @@ sed -n "/linux/p" luffcity.txt
 sed -n "/game/d" luffcity.txt         ## 只是删除了sed缓冲区的内容，并未对源文件进行修改
 sed -n -i "/game/d" luffcity.txt      ## 必须加 -i 如果想对源文件修改必须加该选项
 sed -n -i "5,$d" luffcity.txt         ## 把源文件从第5行开始到$(表示最后一行) d(sed内置命令) 全部删除
+```
 ```
 // sed 替换 模式
 sed "s/你想找的内容/你想替换的内容/g"    全部替换  sed "s/pattern/替换内容/g"
