@@ -194,6 +194,7 @@ str                 检查字符串是否为empty, 如果为空，返回true
            do sth1
        else
            do sth2
+       fi
 
 (3)  多分支if条件判断
        if [ 条件判断表达式 ]; then
