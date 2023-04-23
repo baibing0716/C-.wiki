@@ -231,7 +231,7 @@ esac                            # 结束
 ```
 read -p "pls input a character, and Press "Enter" to confirm: " KEY
 case "$KEY" in
-  [a-z][A-z])
+  [a-z]|[A-z])                                   # 中间加不加 | 都可以 
       echo "this is a letter."
       ;;
   [0-9])
