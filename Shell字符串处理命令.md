@@ -179,11 +179,12 @@ I Like play computer game.
 My website is http://www.pythondoc.com.cn.
 My sister is reading high school.
 
-// sed查看 2-4行内容
-sed -n "2,4p" luffcity.txt
+// sed查看
+sed -n "2,4p" luffcity.txt            ## 查看2-4行的文本
+sed -n "2p"   luffcity.txt            ## 只查看第2行的文本
 
 // sed查看 匹配/pattern/的行内容
-sed -n "/linux/p" luffcity.txt
+sed -n "/linux/p" luffcity.txt         
 
 // sed 删除 包含game的行
 sed -n "/game/d" luffcity.txt         ## 只是删除了sed缓冲区的内容，并未对源文件进行修改
@@ -195,6 +196,8 @@ sed -n -i "5,$d" luffcity.txt         ## 把源文件从第5行开始到$(表示
 sed "s/你想找的内容/你想替换的内容/g"    全部替换  sed "s/pattern/替换内容/g"
 sed "s#你想找的内容#你想替换的内容#g"    同上      (1)sed "s###"  (2)sed "s@@@"  (3) sed "s///"都可以
 sed "s@你想找的内容@你想替换的内容@g"    同上 
+
+sed "行范围s/旧串/新串/g"               局部替换 按照行范围
 
 // sed 替换源文件My 为 I
 sed -i "s/My/I/g" luffcity.txt          # -i 修改源文件  s///替换模式
