@@ -53,6 +53,29 @@
 ## 3. uniq去重命令
 
 ## 4. wc统计命令
+```
+wc 统计文件的行数、字节数、单词数
+#测试文本 wc.txt
+dong dong
+lai lai
+shun shun
+fan fan
+dian dian
+
+#不加参数选项
+(1) wc wc.txt
+ 5 10 46 cut2.txt           # 行数 字数 字节数 文件名
+
+(2) wc -l wc.txt
+ 5 wc.txt                  # -l 行数
+
+(3) wc -w wc.txt
+ 10 wc.txt                 # -w 字数
+
+(4) wc -c wc.txt
+ 46 wc.txt                 # -c 字节数    
+```
+<hr/>
 
 ## 6. 文本处理三剑客grep sed awk
 ### 6.1 文本过滤 grep
