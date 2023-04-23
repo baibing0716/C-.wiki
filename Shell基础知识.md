@@ -226,6 +226,23 @@ case $变量名 in
         ;;
 esac                            # 结束
 ```
+<hr/>
+
+```
+read -p "pls input a character, and Press "Enter" to confirm: " KEY
+case "$KEY" in
+  [a-z][A-z])
+      echo "this is a letter."
+      ;;
+  [0-9])
+      echo "this is a number."
+      ;;
+  *)
+      echo "this is other character."
+      ;;
+esac
+```
+
 ## 4.3 循环语句
 ```
 (1) for循环的两种格式
