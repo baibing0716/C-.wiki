@@ -116,3 +116,68 @@ Shell的快捷键：
     $$           PID
     $!           后台最后一个进程PID
 ```
+# 三、 运算符
+## 3.1 算数运算符 
+```
++ - * / %五种运算
+(1) val = `expr 2 + 2`        # 表达式之间必须要有空格 2+2是不可以的 
+
+(2) val = `expr 2 - 2` 
+
+(3) val = `expr 2 \* 2`       # expr中的*必须经过转义
+
+(4) val = `expr 2 / 2` 
+
+(5) val = `expr 2 % 2` 
+```
+<hr/>
+
+## 3.2 关系运算符(= != > < >= <=) 用选项的方式表示
+```
+-eq            equal                    [ $a -eq $b ]
+-nq            not equal                [ $a -nq $b ]
+-gt            greater than             [ $a -gt $b ] 
+-lt            less than                [ $a -lt $b ]
+-ge            greater equal            [ $a -ge $b ]
+-le            less equal               [ $a -lq $b ]
+```
+## 3.3 逻辑运算符
+```
+!          非                           [!false]  返回true
+-a         与 and                       [ $a -lt 20 -a $b -gt 100 ] 返回true 或 false 
+-o         或 or                        [ $a -lt 20 -a $b -gt 100 ] 返回true 或 false
+```
+<hr/>
+
+## 3.4 字符串运算符
+```
+=                   检查字符串相等
+!=                  检查两个字符串是否相等
+-z       zero       检查字符串len = 0, 则返回true
+-n       not zero   检查字符长度len != 0, 则返回true
+str                 检查字符串是否为empty, 如果为空，返回true
+```
+## 3.5 文件测试运算符（重点）
+```
+（1） 检查文件类型
+-b           block file 
+-c           character file
+-d           directory file
+-f           普通file
+-p           pipe file
+
+ (2) 检查文件执行权限
+-r        
+-w
+-x
+
+ (3) 检查文件是否存在
+-e         exist         # 判断文件、目录是否存在
+
+ (4) 检查文件是否为空
+-s         stat          # 检查文件是否为空  
+
+ (5) 检查文件UID GID
+-u         UID           # 检查文件是否设置了UID
+-g         GID           # 检查文件是否设置了GID
+```
