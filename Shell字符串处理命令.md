@@ -50,7 +50,49 @@
 
 ## 2. sort命令
 
-## 3. uniq去重命令
+## 3. uniq去重命令(只能去除相邻的重复行)
+```
+# 测试文本 uniq.txt
+dong dong
+lai lai
+dong dong
+shun shun
+shun shun
+fan fan
+fan fan
+dian dian
+
+
+(1) uniq -u uniq.txt            # 只显示出现一次的行
+输出结果：
+dong dong                   # 不相邻的重复的行 认为是两行
+lai lai
+dong dong
+dian dian
+
+(2)uniq -d uniq.txt            # 只显示(相邻)重复的行
+输出结果：
+shun shun
+fan fan
+
+(3)uniq -c uniq.txt           # 删除文件中相邻的重复的行 And 显示每行出现的次数
+输出结果：
+1 dong dong
+1 lai lai
+1 dong dong
+2 shun shun
+2 fan fan
+1 dian dian
+
+(4)uniq uniq.txt             # 不加参数的选项后的输出
+dong dong
+lai lai
+dong dong
+shun shun
+fan fan
+dian dian
+```
+<hr/>
 
 ## 4. wc统计命令
 ```
