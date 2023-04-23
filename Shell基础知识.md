@@ -156,6 +156,9 @@ Shell的快捷键：
 -z       zero       检查字符串len = 0, 则返回true
 -n       not zero   检查字符长度len != 0, 则返回true
 str                 检查字符串是否为empty, 如果为空，返回true
+
+思考字符串粘贴：
+${name}456          在变量后面concat “456”
 ```
 ## 3.5 文件测试运算符（重点）
 ```
