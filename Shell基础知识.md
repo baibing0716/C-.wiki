@@ -36,7 +36,19 @@ Shell的快捷键：
          cmd > file                            cover        把cmd结果写入file中
          cmd >> file                           append       把cmd结果写入file中
 
-(4) 多条cmd执行顺序
+(4) Linux的标准错误的重定向 即重新指定Linux的错误输出（把cmd的错误内容写入文件）
+         cmd 2> file                           cover        把cmd错误结果写入file中
+         cmd 2>> file                          append       把cmd错误结果写入file中
+----------------------------------------------------------------------------------------
+拓展：将cmd的正确输出、错误输出一起重定向到file中（两种格式）
+(a)以覆盖、追加的方式 将cmd的正确输出、错误输出一起重定向到file中
+         cmd > file  2>&1
+         cmd >> file 2>&1
+(b)同上
+         cmd &>  file         # 推荐使用 
+         cmd &>> file         # 推荐使用
+----------------------------------------------------------------------------------------
+(5) 多条cmd执行顺序
          cmd1; cmd2; cmd3                      cmd1 cmd2 cmd3 逐条执行 命令之间无逻辑关系
          cmd1 && cmd2                          cmd1 执行成功 cmd2 才会执行  cmd1 执行失败  cmd2则不会执行（后者对前者有依赖关系）
          cmd1 || cmd2                          cmd1 执行成功 cmd2 不会执行  cmd1 执行失败  cmd2则会执行  （后者对前者有依赖关系）
@@ -151,7 +163,7 @@ Shell的快捷键：
 
 ## 3.4 字符串运算符
 ```
-=                   检查字符串相等
+==                  检查字符串相等
 !=                  检查两个字符串是否相等
 -z       zero       检查字符串len = 0, 则返回true
 -n       not zero   检查字符长度len != 0, 则返回true
@@ -183,6 +195,12 @@ ${name}456          在变量后面concat “456”
  (5) 检查文件UID GID
 -u         UID           # 检查文件是否设置了UID
 -g         GID           # 检查文件是否设置了GID
+```
+## 3.6 文件之间比较
+```
+file1 -nt file2          # 文件1的修改时间 > 文件修改时间 即file1比较新 返回true new than
+file1 -ot file2          # 文件1的修改时间 < 文件修改时间 即file2比较新 返回true old than
+file1 -ef file2          # 文件1的inode == 文件2的inode  及file1、file2为同一个文件
 ```
 # 四、流程控制语句
 ## 4.1 if 条件判断
