@@ -59,7 +59,7 @@ Shell的快捷键：
      符号          作用：
      单引号''      单引号里面解析：原始字面量的解析字符串 
      双引号""      双引号里面解析：对$ "`" "\"会特殊对待，$: 调用变量的值 `: 引用命令 \: 转义字符
-     反引号``      不推荐使用 推荐使用括号去call系统cmd 即$(系统cmd)
+     反引号``      不推荐使用 推荐使用括号去call cmd 即$(cmd)
      
      $()           调用系统命令
      ()            圆括号中可以放多条的命令
@@ -246,6 +246,76 @@ esac                            # 结束
        do
           do sth
        done
+```
+<hr/>
+
+```
+(1) for 循环的实例两种格式 
+for time in morning noon afternoon night
+    do
+        echo "This time is $time"
+    done
+
+输出结果：
+This time is morning
+This time is noon
+This time is afternoon
+This time is night
+--------------------------------------------------------------------------
+function sum()
+{
+    total=0
+    for((i=0; i<=$num; i++))
+        do
+            total=$(($total+$i))
+        done
+    echo "The sum of 1 + 2 + 3 ... + $1 is $total"
+}
+
+read -p "pls input a number: " -t 30 num                   # 用户输入参数 -p 提示语句 -t 超时时间  num接收用户的输入参数的变量
+
+y=$(echo $num|sed 's/[0-9]//g')
+
+if [ -z "$y"]                                              # 判断变量y是否为空，以确定变量num是否为数字
+    then
+        sum $num                                           # 调用sum函数，并把变量num的值作为第一个的参数传递给sum函数
+else
+    echo "Error!! Pls input a number!"
+fi
+
+输出结果：
+pls input a number: 100
+The sum of 1 + 2 + 3 ... + 100 is 5050
+
+(2) while循环实例
+price=$(expr $RANDOM % 100)
+times=0
+echo "price[0-100], guess:\n"
+while true
+  do
+    let times++
+    read -p "pls input price: " inPrice
+    if [ $inPrice -eq $price ]; then
+        echo "this is right, actually The price is $inPrice"
+        echo "u guess $times times"
+        exit 0
+    elif [ $inPrice -gt $price ]; then
+        echo "too high"
+    else
+        echo "too low"
+    fi
+  done
+
+(3) until 循环实例
+i=0
+until [ $i -gt 30 ]                # 当条件满足的时候退出循环
+  do
+    sum=$(($sum + $i))
+    let i++                        # 自变量自增  另一种写法 i=$(($i + 1))
+  done
+echo "result sum = $sum"
+输出结果：
+   result sum = 465
 ```
 # 四、函数
 ```
