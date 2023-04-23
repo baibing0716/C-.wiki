@@ -181,3 +181,75 @@ str                 检查字符串是否为empty, 如果为空，返回true
 -u         UID           # 检查文件是否设置了UID
 -g         GID           # 检查文件是否设置了GID
 ```
+# 四、流程控制语句
+## 4.1 if 条件判断
+```
+（1） 单分支if条件判断
+       if [ 条件判断表达式 ]; then
+           程序 
+       fi
+
+(2)  双分支if条件判断
+       if [ 条件判断表达式 ]; then
+           do sth1
+       else
+           do sth2
+
+(3)  多分支if条件判断
+       if [ 条件判断表达式 ]; then
+           do sth1
+       elif [ 条件判断表达式 ]; then
+           do sth2
+       elif [ 条件判断表达式 ]; then
+           do sth3
+       else
+           do sth
+       fi
+```
+<hr/>
+
+## 4.2 多分支case语句
+```
+case $变量名 in
+    "值1")
+        程序
+        ;;
+    "值2")
+        程序
+        ;;
+    "值3")
+        程序
+        ;;
+    *)                          # 默认程序
+        程序
+        ;;
+esac                            # 结束
+```
+## 4.3 循环语句
+```
+(1) for循环的两种格式
+    for 变量 in 值1 值2 值3...（也可以是一个文件等） 
+       do
+          do sth
+       done
+    for ((初始值; 循环控制条件; 变量变化))
+       do
+          do sth
+       done
+(2) while循环
+    while [ 条件表达式 ]
+       do
+          do sth
+       done
+(3) util循环 不成立则进入循环 成立退出循环
+    util [ 条件表达式 ]
+       do
+          do sth
+       done
+```
+# 四、函数
+```
+function 函数名() {
+
+}
+```
