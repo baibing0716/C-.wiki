@@ -100,4 +100,169 @@ ssize_t splice(int infd, off_t* offin, int outfd, off_t* offout, size_t len, uns
              失败： 返回-1并设置errno 
 */
 ssize_t tee(int infd, int outfd, size_t len, unsigned int flags);
+注意：
+     两个fd必须都是pipefd
+```
+# 三、实例
+## 3.1 sendfile的实例
+```
+#include <libgen.h>         // contain basename
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <errno.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <sys/sendfile.h>
+
+int main(int argc, char* argv[])
+{
+    if (argc < 3) {
+        printf("usage: %s IP Address Port Number filename\n", basename(argv[0]));
+        return 1;
+    }
+    const char* IP = argv[1];
+    int port = atoi(argv[2]);
+    const char* filename = argv[3];
+    printf("filename: %s", filename);
+
+    int filefd = open(filename, O_RDONLY);
+    assert(filefd > 0);
+    struct stat stat_buff;
+    fstat(filefd, &stat_buff);
+
+    struct sockaddr_in svraddr;
+    bzero(&svraddr, sizeof(svraddr));
+    svraddr.sin_family = AF_INET;
+    inet_pton(AF_INET, IP, &svraddr.sin_addr);
+    svraddr.sin_port = htons(port);
+
+    int sockfd = socket(PF_INET, SOCK_STREAM, 0);
+    assert(sockfd >= 0);
+
+    int ret = bind(sockfd, (struct sockaddr*)&svraddr, sizeof(svraddr));
+    assert(ret != -1);
+
+    ret = listen(sockfd, 5);
+    assert(ret != -1);
+
+    struct sockaddr_in cltaddr;
+    socklen_t cltaddrLen = sizeof(cltaddr);
+    int connectfd = accept(sockfd, (struct sockaddr*)&cltaddr, &cltaddrLen);
+    if (connectfd < 0) {
+        printf("errno is %d\n", errno);
+    } else {
+        ret = sendfile(connectfd, filefd, NULL, stat_buff.st_size);
+        if (ret < 0) {
+            printf("sendfile call failed errno = %d\n", errno);
+        }
+        close(connectfd);
+    }
+    close(filefd);
+    close(sockfd);
+    return 0;
+
+}
+```
+## 3.2 splice函数实现一个零拷贝的回射服务器，将客户端的数据原样返回给客户端
+```
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <errno.h>
+#include <fcntl.h>
+    if (argc < 3) {
+        printf("usage: %s IP Address Port Number filename\n", basename(argv[0]));
+        return 1;
+    }
+    const char* IP = argv[1];
+    int port = atoi(argv[2]);
+
+    struct sockaddr_in svraddr;
+    bzero(&svraddr, sizeof(svraddr));
+    svraddr.sin_family = AF_INET;
+    inet_pton(AF_INET, IP, &svraddr.sin_addr);
+    svraddr.sin_port = htons(port);
+
+    int sockfd = socket(PF_INET, SOCK_STREAM, 0);
+    assert(sockfd >= 0);
+
+    int ret = bind(sockfd, (struct sockaddr*)&svraddr, sizeof(svraddr));
+    assert(ret != -1);
+
+    ret = listen(sockfd, 5);
+    assert(ret != -1);
+
+    struct sockaddr_in cltaddr;
+    socklen_t cltaddrLen = sizeof(cltaddr);
+    int connectfd = accept(sockfd, (struct sockaddr*)&cltaddr, &cltaddrLen);
+    if (connectfd < 0) {
+        printf("errno is %d\n", errno);
+    } else {
+        int fd[2];
+        assert( ret != -1);
+        ret = pipe(fd);
+        ret = splice(connectfd, NULL, fd[1], NULL, 32768, SPLICE_F_MORE | SPLICE_F_MOVE);
+        assert(ret != -1);
+        ret = splice(fd[0], NULL, connectfd, NULL, 32768, SPLICE_F_MORE | SPLICE_F_MOVE);
+        assert(ret != -1);
+        close(connectfd);
+    }
+    close(sockfd);
+    return 0;
+}
+```
+## 3.3 tee程序实现
+```
+#include <assert.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <fcntl.h>
+
+int main(int argc, char* argv[])
+{
+    if (argc != 2) {
+        printf("usage: %s <file>\n", argv[0]);
+        return 1;
+    }
+    int fd = open(argv[1], O_CREAT | O_WRONLY | O_TRUNC, 0666);
+    assert(fd > 0);
+ 
+    int pipefd1[2];
+    int ret = pipe(pipefd1);
+    assert(ret != -1);
+
+    int pipefd2[2];
+    ret = pipe(pipefd2);
+    assert(ret != -1);
+
+    ret = splice(STDIN_FILENO, NULL, pipefd1[1], NULL, 32768, SPLICE_F_MORE | SPLICE_F_MOVE);
+    assert(ret != -1);
+    ret = tee(pipefd1[0], pipefd2[1], 32768, SPLICE_F_NONBLOCK);
+    assert(ret != -1);
+    ret = splice(pipefd2[0], NULL, fd, NULL, 32768, SPLICE_F_MORE | SPLICE_F_MOVE);
+    assert(ret != -1);
+    ret = splice(pipefd1[0], NULL, STDOUT_FILENO, NULL, 32768, SPLICE_F_MORE | SPLICE_F_MOVE);
+    assert(ret != -1);
+
+    close(fd);
+    close(pipefd1[0]);
+    close(pipefd1[1]);
+    close(pipefd2[0]);
+    close(pipefd2[1]);
+    return 0;
+}
 ```
