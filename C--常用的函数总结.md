@@ -35,3 +35,58 @@ fpclassify(arg) 将浮点arg 分类成如下的几个宏
  long double pow(long double x, int y) 
 res = x^y; (表示x的y次方)
 ```
+# 5. 取路径名、取文件名
+```
+#include <libgen.h>
+#include <stdio.h>
+int main()
+{
+    char* file[] = {
+         "usr/local/nginx/conf/nginx.conf",
+         "./a.out",
+         "/usr/include/libgen.h",
+         NULL
+    };
+
+    char** filename = file;
+    while((*filename)) {
+        printf("basename(\"%s\") = %s\n", *filename, basename(*filename));
+        *filename++;
+    }
+    return 0;
+}
+输出结果：
+basename("usr/local/nginx/conf/nginx.conf") = nginx.conf
+basename("./a.out") = a.out
+basename("/usr/include/libgen.h") = libgen.h
+```
+<hr/>
+
+```
+#include <libgen.h>
+#include <string.h>
+#include <stdio.h>
+
+int main()
+{
+    char* file[] = {
+         "usr/local/nginx/conf/nginx.conf",
+         "./a.out",
+         "/usr/include/libgen.h",
+         NULL
+    };
+    char buff[1024] = {0};
+    int i = 0;
+    while(file[i] != NULL) {
+        strncpy(buff, file[i], strlen(file[i]));
+        printf("dirname(\"%s\") = %s\n", file[i], dirname(buff));
+        memset(buff, 0, sizeof(buff));
+        i++;
+    }
+    return 0;
+}
+输出结果：
+dirname("usr/local/nginx/conf/nginx.conf") = usr/local/nginx/conf
+dirname("./a.out") = .
+dirname("/usr/include/libgen.h") = /usr/include
+```
