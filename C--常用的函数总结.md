@@ -25,3 +25,13 @@ fpclassify(arg) 将浮点arg 分类成如下的几个宏
 (4) FP_ZERO        0
 (5) FP_SUBNORMAL   次正规 不常用
 ```
+# 4. 幂运算
+```
+重载的形式：(返回值类型只能为 double、 long double、 float三种)
+ double pow(double x, int y)
+ float pow(float x, float y)
+ float pow(float x, int y)
+ long double pow(long double x, long double y)
+ long double pow(long double x, int y) 
+res = x^y; (表示x的y次方)
+```
