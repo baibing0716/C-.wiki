@@ -178,9 +178,9 @@ select的timeout参数解释：
      };
      (i)  timeout == NULL;                            select函数一直处于阻塞态，直至被监视的fdset中某个fd或若干个fd发生了变化; 
 
-     (ii) timeout.tv_sec = 0, timeout.tv_usec = 0;    select函数被设置成非阻塞函数，fdset中fd没有变化，返回0，有变化，返回一个正数；
+     (ii) timeout.tv_sec = 0, timeout.tv_usec = 0;    select函数被设置成非阻塞函数，fdset中fd没有变化，返回0，有变化，返回对应fd；
 
-     (iii) timeout > 0                                select在timeout设定时间内阻塞，时间内有fd变化返回，返回一个正数; 达到时间，fd无变化,返回-1;
+     (iii) timeout > 0                                select在timeout设定时间内阻塞，时间内有fd变化返回，返回对应fd; 达到时间，fd无变化,返回-1;
 
 总结：内核本质上维持了bitmap[size],若其中某个fd发生变化，则置1，并返回有多少个位被置1了;
 ```
