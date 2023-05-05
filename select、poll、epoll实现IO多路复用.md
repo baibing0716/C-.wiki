@@ -1,0 +1,157 @@
+# 一、IO多路复用
+## 1.1 IO多路复用的概念
+```
+IO多路复用： 一个线程检测多个IO的读写操作
+```
+## 1.2 IO读写、阻塞IO、非阻塞IO、同步、异步
+```
+IO读写： user的read、write实际依赖于kernel的read、write
+
+read():  把内核缓存区的数据 copy  用户缓存区
+write(): 把用户缓冲区的数据 copy  内核缓存区
+
+网卡的数据与内核缓冲区的数据读写是通过OS的kernel完成的
+```
+<hr/>
+
+```
+阻塞IO： 内核缓存区数据未ready, 用户发起read操作，则会产生==等待==直至内核缓存区数据完整后才会解除阻塞
+
+非阻塞IO：即使内核缓存区数据未ready, 用户发起read操作，则会==立即返回==
+
+同步：A主动发起请求，A主动等待这个return，一但调用就必须有返回值; (同一个对象发起请求 同一个对象等待接受)
+
+异步：A主动发起请求然后立即返回，没有返回结果; B处理完成后通过回调、事件通知等机制通知调用者A (A发送request出去就没事了，B通过回调、事件等机制通知A请求的结果)
+```
+<hr/>
+
+## 1.3 同步阻塞的IO
+### 1.3.1 同步阻塞IO的框架
+```
+// 用户进程调用类似read的函数，用户进程会陷入阻塞(内核缓存区数据还没有ready);
+int listenfd = socket(AF_INET, SOCK_STREAM, 0);                               # 一般为server端的监听套接字
+
+bind(listenfd, (struct sockaddr*)&myAddr, sizeof(myAddr));                    # server端的listenfd 与 myAddr进行绑定
+
+listen(listenfd, 5);
+
+int cltfd = accept(listenfd, (struct sockaddr*)&cltAddr, &cltaAddrLen);       # accept函数返回 新连接的cltfd 通过出参获取新连接cltfd对应IP、Port等信息
+
+recv(cltfd, buff, 256, 0);                                                    # recv类read的函数
+```
+### 1.3.2 同步阻塞IO的优缺点
+```
+优点：
+     开发简单，因为accpet、recv函数都是阻塞，为服务多个clt请求，新的连接创建一个线程去处理即可
+     阻塞的时候，仅仅只是线程挂起，并不消耗CPU资源
+缺点：
+     每新到一个IO请求, 都需要pthread_create一个线程，高并发下系统开销大，多线程之间context切换频繁
+     创建线程太多，内存消耗大
+思考：
+     如何解决同步阻塞的缺点？将accept、recv函数变成非阻塞的方式，非阻塞的方式解决了每到一个新IO请求时需要pthread_create的问题
+```
+## 1.4 同步非阻塞的IO
+### 1.4.1 同步非阻塞IO框架
+```
+int listenfd = socket(AF_INET, SOCK_STREAM, 0);
+
+bind(listenfd, (struct sockaddr*)&myAddr, sizeof(myAddr));
+
+listen(listenfd, 5);
+
+ioctl(listenfd, FIONBIO, 1);                                                       # 设置server端的listenfd为非阻塞IO
+
+int cltfd = accept(listenfd, (struct sockaddr*)&cltAddr, &cltaAddrLen);
+
+ioctl(cltfd, FIONBIO, 1);                                                          # 设置新连接的cilent端的cltfd为非阻塞IO
+
+while (1) {
+    for (fd : fdset) {                                     
+       recv(fd, buf, 256, 0);
+    }
+}
+```
+### 1.4.2 同步非阻塞的优缺点
+```
+优点：
+     非阻塞 accept、recv均不阻塞，用户立即返回
+     规避了同步阻塞模式需要创建多线程去处理多个IO请求
+缺点：
+     假定现有10K个客户端连接，但实际发送data的客户端仅仅只有1个, 为了get 1个客户端send data，但user需要循环向内核发生10K个recv的系统调用，其中9999次请求无效，浪费CPU资源（客户端连接数多，活跃客户端【实际发送请求】数比较少）
+     需要9999次空跑，需要9999次从用户态切换到内核态
+
+思考：
+     如何解决客户端连接数多，活跃客户端【实际发送请求】数比较少? 内核提供接口：把10K的客户端cltfd连接传入内核, 在内核中遍历, 若没有data则一直陷入阻塞, 一旦有数据此接口解除该fd阻塞并将该fd对应的所有数据都返回, 遍历的过程交给内核去做; 
+     解决问题：同步非阻塞的==空跑问题==、==多次user kernel切换==
+```
+## 1.5 IO多路复用实现原理
+```
+IO多路复用 建立在内核提供的多路分离的接口基础上，使用接口函数可以避免同步非阻塞IO模型中轮询等待问题，即一次性将N个client端的socket连接传入内核然后阻塞，交由内核去等待轮询，当某一个或若干个socket连接有事件发生时，解除阻塞并返回事件列表; 【用户进程】只需要循环遍历【处理有事件发生的socket连接】。可避免空跑、多次的user kernel切换。
+
+IO多路复用实现的方式： 
+    （1）select
+    （2）poll
+    （3）epoll
+```
+# 二、select-----跨平台
+## 2.1 select函数的介绍
+```
+#include <sys/select.h>
+#include <sys/time.h>
+#include <sys/type.h>
+#include <unistd.h>
+
+#define FD_SETSIZE 1024                                             // 在标准库文件中定义 /usr/include/linux/posix_types.h
+#define NFDBITS (8 * sizeof(unsigned long))
+#define __FDSET_LONGS (FD_SETSIZE / NFDBITS)
+
+//fd_set集合 保存了相关的socket事件
+typedef struct {
+    unsigned long fd_bits[__FDSET_LONGS];
+}fd_set;
+
+// select本身是一个阻塞函数
+/*
+   作用：内核处理所有连接数，返回给用户有事件发生的事件列表; (一个程序监听多个fd, 把活跃的fd【有IO操作的】返回给用户)
+   参数：
+        maxfd           单个进程所打开fd是有限制的 由宏FD_SETSIZE限定
+        readset         读取事件列表
+        writeset        写入事件列表
+        exceptset       异常事件列表
+        timeout         超时时间
+   返回值：
+        失败：  -1
+        成功：  FD_ISSET(listenfd, 哪一类事件)  // 判断属于
+        0：     超时
+*/
+int select(int maxfd, fd_set* readset, fd_set* writeset, fd_set* exceptset, struct timeval* timeout);
+
+FD_ZERO(fd_set* fdset);                      // 清空集合
+FD_SET(int fd, fd_set* fdset);               // 将fd加入指定的集合（add ）
+FD_ISSET(int fd, fd_set* fdset);             // 判断fd是否属于指定的集合
+FD_CLR(int fd, fd_set* fdset);               // 将fd从指定的集合中删除
+```
+## 2.2 select函数的详解
+```
+select函数解决问题：一个program监听多个fd，select内核本身实现了计数【有几个IO事件发生】, 把计数【有几个IO事件发生】传递给用户，用户去轮询判断是哪类事件处理。
+
+select函数带来的问题： 时间复杂度O(n), 实际活跃的fd越多，所消耗的时间越长。
+
+select函数执行流程：
+      (1) 把user的fd_set（注册的事件集合）copy到kernel;
+
+      (2) 遍历所有的fd文件，并将当前进程挂到每个fd的等待队列中，当某个fd文件设备收到消息后，会唤醒设备等待队列上睡眠的进程，那么当前进程就会被唤醒
+
+      (3) 如果遍历完所有的fd没有I/O事件，则当前进程进入睡眠，当有某个fd文件有I/O事件或当前进程睡眠超时后，当前进程重新唤醒再次遍历所有fd文件
+
+select函数的缺点：
+     （1）单个进程打开fd是有限制，通过FD_SETSIZE设置，默认1024;                                         # 在标准库文件中定义 /usr/include/linux/posix_types.h
+      
+     （2）每次调用select之前，都需要将之前参数进行重新设定，耗时，降低性能                                # select调用之前 参数reset
+
+          每次调用select, 需要将user的fdset copy 到 kernel, fd多的时候资源消耗大;                       # fd的copy
+
+          每次调用select, 还需要将当前进程 加入 所有监视的socket的等待队列, 每次唤醒都需要从等待队列中移除  # 进程加入等待队列，唤醒从等待队列中移除
+
+     （3）进程被唤醒后，用户程序并不知道哪些socket收到数据，还需要重新遍历                                 # 唤醒后 还需要重新遍历
+```
