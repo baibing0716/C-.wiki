@@ -170,4 +170,17 @@ select函数的缺点：
           每次调用select, 还需要将当前进程 加入 所有监视的socket的等待队列, 每次唤醒都需要从等待队列中移除  # 进程加入等待队列，唤醒从等待队列中移除
 
      （3）进程被唤醒后，用户程序并不知道哪些socket收到数据，还需要重新遍历                                 # 唤醒后 还需要重新遍历
+
+select的timeout参数解释：
+     struct timeval {
+               long    tv_sec;         /* seconds */
+               long    tv_usec;        /* microseconds */
+     };
+     (i)  timeout == NULL;                            select函数一直处于阻塞态，直至被监视的fdset中某个fd或若干个fd发生了变化; 
+
+     (ii) timeout.tv_sec = 0, timeout.tv_usec = 0;    select函数被设置成非阻塞函数，fdset中fd没有变化，返回0，有变化，返回一个正数；
+
+     (iii) timeout > 0                                select在timeout设定时间内阻塞，时间内有fd变化返回，返回一个正数; 达到时间，fd无变化,返回-1;
+
+总结：内核本质上维持了bitmap[size],若其中某个fd发生变化，则置1，并返回有多少个位被置1了;
 ```
