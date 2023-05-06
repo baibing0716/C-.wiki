@@ -198,3 +198,32 @@ select的timeout参数解释：
 
 总结：内核本质上维持了bitmap[size],若其中某个fd发生变化，则置1，并返回有多少个位被置1了;
 ```
+<hr/>
+## 2.3 select编程的框架(server端)
+```
+struct sockaddr_in svraddr, cltaddr;
+listenfd = Socket(AF_INTE, SOCK_STREAM, 0);
+
+bzero(&svraddr, sizeof(svraddr));
+svraddr.sin_family = AF_INET;
+svraddr.sin_port   = htons(NET_PORT);
+svraddr.sin_addr.s_addr = htonl(INADDR_ANY);
+
+Bind(listenfd, (struct sockaddr*)&svraddr, sizeof(svraddr));
+
+Listen(listenfd, BACK_LOG);
+
+----------------------------------------------------------------
+fd_set readfd, writefd, exceptfd;
+FD_ZERO(&readfd);
+FD_ZERO(&writefd);    # 通常不需要                           
+FD_ZERO(&exceptfd);   # 通常不需要                            
+
+FD_SET(listenfd, &readfd);                        # 把server端socketfd即listenfd加入readfd集合中(从内核缓冲区读取数据)
+maxfd = listenfd;                                 # (1) 记录最大maxfd == listenfd
+
+while (1) {
+    fd_set r, w, e;                               # (2) 每次调用之前需要重新设定参数,为了重复利用readfd, writefd, exceptfd,将其
+    
+}
+```
