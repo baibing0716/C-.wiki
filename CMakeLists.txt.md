@@ -85,6 +85,8 @@ WIN32                                                              # 所有Windo
 ## 2.3 CMake指令 []表示可选参数
 ```
 (1) 与工程相关的
+CMAKE_MINIMUM_REQUIRED(VERSION version_num [FATAL_ERROR])          #检查 CMake 版本，若不满足，产生错误提示或退出
+
 PROJECT(project name[CXX][C][Java])                                # 定义工程名称(工程名与生成的目标文件名称是没有任何关系的)
 
 INCLUDE(file [OPTIONAL])                                           # 用来载入 CMakeLists.txt 文件
@@ -111,4 +113,105 @@ ADD_DEFINITIONS                                                    # 向编译�
 
 ADD_DEPENDENCIES(target_name 目标依赖项1 目标依赖项2)                # 定义 target 依赖的其他 target
 
+ADD_LIBRARY(libname [SHARED|STATIC|MODULE] [EXCLUDE_FROM_ALL] source1 source2 … sourceN) # MODULE:在使用支持dydl动态库的系统有效,则默认为 SHARED
+
+AUX_SOURCE_DIRECTORY(dir VARIABLE)                                 # 自动构建源文件列表
+
+eg：AUX_SOURCE_DIRECTORY(. SRC_LIST)                               # 比较常用，将当前目录下所有的源文件名赋值给SRC_LIST变量
+
+(4) 设置输出的信息
+MASSEGE([SEND_ERROR|STATUS|FATAL_ERROR] “输出提示信息” …)
+
+   (a) SEND_ERROR:产生错误，生成过程被跳过
+
+   (b) STATUS:输出前缀为...的信息
+
+   (c) FATAL_ERROR: 立即终止所有 CMake过程
+
+(5) 获取目标属性
+GET_TARGET_PROPERTIES(VAR target property)                                     # 获取目标属性
+
+(6) 添加参数、获取命令的输入、输出返回值
+EXEC_PROGRAM(program [ARGS args][OUTPUT_VARIABLE var][RETURN_VALUE value])
+    
+# ARGS 用于添加参数 OUTPUT_VARIABLE 用于获取命令输出 RETURN_VALUE 用于获取返回值
+```
+## 2.4 CMake的指令之INSTALL
+### 2.4.1 install目标文件
+```
+格式：
+INSTALL(TARGETS targets [
+[ARCHIVE|LIBRARY|RUNTIME]                   # ARCHIVE 静态库文件 LIBRARY 动态库文件 RUNTIME 可执行文件
+[DESTINATION <dir>]                         # DESTINATION 定义安装路径，如果是绝对路径则覆盖了CMAKE_INSTALL_PREFIX,否则是指相对 CMAKE_INSTALL_PREFIX 的相对路径
+[PERMISSIONS permissions…]                  # 权限
+[CONFIGGURATIONS [Debug|Release|…]]         # 配置 
+[COMPONENT <component>]                     # 组件
+[OPTIONAL]                                  # 选项
+][…])
+```
+### 2.4.2 install普通文件
+```
+INSTALL(FILES files [                      # 安装普通文件可以指定权限，如果不指定，则默认是 644 权限
+[DESTINATION <dir>]
+[PERMISSIONS permissions…]
+[CONFIGGURATIONS [Debug|Release|…]]
+[COMPONENT <component>]
+[OPTIONAL]
+][…])
+```
+### 2.4.3 install目录
+```
+INSTALL(DIRECTORY dirs [                   # 安装目录可以指定权限，如果不指定，则默认是 644 权限
+[DESTINATION <dir>]
+[FILE_PERMISSIONS permissions…]
+[DIRECTORY_PERMISSIONS permissions…]
+[USE_SOURCE_PERMISSIONS permissions…]
+[CONFIGGURATIONS [Debug|Release|…]]
+[COMPONENT <component>]
+[[PATTERN <pattern> | REGEX <regex>]
+[EXCLUDE] [PERMISSIONS permissions…]]
+[…])
+```
+## 2.5 FILE指令 读写文件、创建移除目录
+### 2.5.1 读写文件
+```
+FILE(WRITE filename “message” …)                                           # 写文件
+
+FILE(APPEND filename “message” …)                                          # 追加的方式写
+
+FILE(READ filename variable)                                               # 读文件
+
+FILE(GLOB variable [RELATIVE path] [globing expressions]…)                 # 全局变量
+
+FILE(GLOB_RECURSE variable [RELATIVE path] [globing expressions]…)         # 递归全局变量
+
+```
+### 2.5.2 创建目录、移除目录
+```
+FILE(REMOVE [directory]…)                                                  # 移除目录
+
+FILE(REMOVE_RECURSE [directory]…)                                          # 递归移除目录
+
+FILE(MAKE_DIRECTORY [directory]…)                                          # 创建目录
+
+FILE(RELATIVE_PATH variable directory file)
+
+FILE(TO_CMAKE_PATH path result)
+
+FILE(TO_NATIVE_PATH path result)
+```
+## 2.6 Find指令---查找变量、包
+```
+FIND_PATH(<VAR>name1 path1 path2 …)                            # 仅仅查找文件路径
+
+FIND_FILE(<VAR>name1 path1 path2 …)                            # 查找文件全路径 包含文件名
+
+FIND_LIBRARY(<VAR>name1 path1 path2 …)                         # 查找文件全路径 包含库名
+
+FIND_PROGRAM(<VAR>name1 path1 path2 …)                         # 查找文件全路径 包含应用程序名
+
+FIND_PACKAGE(<name> [major.minor]                              # 查找文件全路径 包含包名
+[QUITE] 
+[NO_MODULE] 
+[[REQUIRED|COMPONENTS] [components…]])
 ```
