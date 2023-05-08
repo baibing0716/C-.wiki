@@ -215,3 +215,83 @@ FIND_PACKAGE(<name> [major.minor]                              # 查找文件全
 [NO_MODULE] 
 [[REQUIRED|COMPONENTS] [components…]])
 ```
+# 三、CMake的逻辑控制语句
+## 3.1 if语句
+### 3.1.1 if的基本语法格式
+```
+格式：
+if (表达式)
+   cmd1(args...)
+   cmd2(args...)
+else if(表达式)
+   cmd3(args...)
+   cmd4(args...)
+else (表达式)                        # SET(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS ON) 设置完此参数 else语句可以改写 else()即可
+   cmd5(args...)
+   cmd6(args...)
+endif(表达式)
+
+
+
+逻辑与、或、非：AND OR NOT
+
+比较运算符： LESS GREATER  EQUAL
+
+判断变量是否为空：IF(variable)                               # 空的定义：0 N NO OFF FALSE NOTFOUND
+
+判断给定的指令是否是正确指令且能调用：IF (COMMAND 指令)
+
+字符串比较大小：STRLESS STRGREATER STREQUAL
+
+判断字符串是否匹配正则 IF(pattern MATCHES regex)
+
+判断变量是否被定义: IF(DEFINED variable)                      # 如果变量被定义 则为真
+
+判断文件、目录是否存在：IF(EXISTS dir) 或 IF(EXISTS file)
+
+判断输入字符串是否为目录: IF(IS_DIRECTORY dirname)
+
+判断两个文件file1、file2哪个更新 IF(file1 IS_NEWER_THAN file2) 
+```
+### 3.1.2 if语句实例
+```
+```
+## 3.2 循环语句
+### 3.2.1 while循环
+```
+WHILE (条件表达式)
+   cmd1(args...)
+   cmd2(args...)
+ENDWHILE(条件表达式)
+```
+### 3.2.2 FOREACH循环
+```
+格式1（以列表的形式）：
+    FOREACH(loopVar arg1 arg2 ...)
+        cmd1(args...)
+        cmd2(args...)
+    ENDFOREACH(loopVar)
+
+格式2 （在某个范围内循环）：
+    FOREACH(loopVar RANGE total)
+    ENDFOREACH(loopVar)
+
+格式3 （在某个范围内以多少的步进进行循环）
+    FOREACH(loopVar RANGE start end [step])
+    ENDFOREACH(loopVar)
+```
+### 3.2.3 FOREACH循环实例
+```
+(1) AUX_SOURCE_DIRECTORY(. SRC_LIST)          # 每一个文件名
+    FOREACH(F ${SRC_LIST})
+        MESSAGE(${F})
+    ENDFOREACH(F)
+
+(2) FOREACH(loopVar RANGE 10)                 # 输出结果 0 1 2 3 4 5 6 7 8 9 10 
+        MESSAGE(${loopVar})
+    ENDFOREACH(loopVar)
+
+(3) FOREACH(loopVar RANGE 5 15 3)             # 输出结果 5 8 11 14
+        MESSAGE(${loopVar})
+    ENDFOREACH(loopVar)
+```
