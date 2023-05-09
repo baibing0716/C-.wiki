@@ -199,6 +199,7 @@ select的timeout参数解释：
 总结：内核本质上维持了bitmap[size],若其中某个fd发生变化，则置1，并返回有多少个位被置1了;
 ```
 <hr/>
+
 ## 2.3 select编程的框架(server端)
 ```
 struct sockaddr_in svraddr, cltaddr;
