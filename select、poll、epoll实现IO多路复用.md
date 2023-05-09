@@ -228,3 +228,19 @@ while (1) {
     
 }
 ```
+# 四、epoll的机制
+## 4.1 epoll的ET（edge trigger）和LT（level trigger）
+```
+socket的IO读写的状态： 
+（1） 可读          socket上有数据
+
+（2）不可读         socket上已经没有数据了
+
+（3）可写           socket上有空间可写
+
+（4）不可写         socket上没有空间可写
+
+LT模式：一个事件只要有就会一直触发. EPOLLOUT事件: LT模式会一直触发   EPOLLIN事件：当缓冲区有数据时会一直触发EPOLLIN
+
+ET模式：只有一个事件从无到有才会触发
+```
