@@ -90,3 +90,61 @@ dirname("usr/local/nginx/conf/nginx.conf") = usr/local/nginx/conf
 dirname("./a.out") = .
 dirname("/usr/include/libgen.h") = /usr/include
 ```
+# 6. C++常用函数
+```
+// 以下的函数头文件 #include <algorithm>
+(1) lower_bound()---------------前置条件查找区间有序（ >= ）
+
+格式1：ForwardInterator lower_bound(ForwardInterator first, ForwardInterator last, const T& val);              
+# 在[first, last)区间内查找第一个 >= val的it
+    
+格式2：ForwardInterator lower_bound(ForwardInterator first, ForwardInterator last, const T& val, Compare comp);
+
+# 在[first, last)区间内查找第一个不符合comp的it
+
+vector<int> v{1, 2, 3, 4, 5};
+
+int *p = lower_bound(v, v + v.size(), 3);                  # *p = 3
+ 
+(2) upper_bound()-----前置条件查询区间有序（ > ）
+
+格式1：ForwardInterator upper_bound(ForwardInterator first, ForwardInterator last, const T& val);              
+
+# 在[first, last)区间内查找第一个 > val的it
+    
+格式2：ForwardInterator upper_bound(ForwardInterator first, ForwardInterator last, const T& val, Compare comp);
+
+# 在[first, last)区间内查找第一个不符合comp的it
+
+(3) equal_range()----------前置条件查询区间有序, 在指定范围(first, last]查找等于val的所有元素
+
+格式1：pair<ForwardInterator, ForwardInterator> equal_range(ForwardInterator first, ForwardInterator last, const T& val); 
+     
+格式2：pair<ForwardInterator, ForwardInterator> equal_range(ForwardInterator first, ForwardInterator last, const T& val, Compare comp); 
+
+返回值： pair<ForwardInterator, ForwardInterator>详解
+
+（a）pair<first, second>中的 first指向该区间[first, last)中第一个 = val的元素
+
+（b）pair<first, second>中的 second指向该区间[first, last)中第一个 > val的元素
+
+(4) binary_search()--------前置条件查询区间有序, 查询是否包含某个元素，返回值bool
+
+格式1： bool binary_search(ForwardInterator first, ForwardInterator last, const T& val);                    # 存在则返回true
+
+格式2： bool binary_search(ForwardInterator first, ForwardInterator last, const T& val, Compare comp);      # val存在满足在区间内的规则 返回true
+
+(5) max_element() ----------查找[first, last)区间内最值的it
+格式1： ForwardInterator max_element(ForwardInterator first, ForwardInterator last);
+
+格式2： ForwardInterator max_element(ForwardInterator first, ForwardInterator last, Compare comp);
+
+通常用法：（vector中最大值、最小值索引）
+       int maxIndex = max_element(v.begin(), v.end()) - v.begin(); 
+       int minIndex = min_element(v.begin(), v.end()) - v.begin();
+(6) min_element()
+同上
+       对于数组 int arr[] = {1, 2, 3, 4, 5};
+       int maxIndex = max_element(a, a + a.size()) - a;
+       int minIndex = min_element(a, a + a.size()) - a;
+```
