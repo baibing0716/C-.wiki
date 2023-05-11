@@ -148,3 +148,20 @@ int *p = lower_bound(v, v + v.size(), 3);                  # *p = 3
        int maxIndex = max_element(a, a + a.size()) - a;
        int minIndex = min_element(a, a + a.size()) - a;
 ```
+# 7. erase函数、substr函数
+```
+(1) 格式1: erase(pos, len);      删除起始位置：pos   删除从起始位置算长度：len
+
+(2) 格式2：erase(pos)            删除起始位置：pos   删除到最后
+
+(3) 格式3：erase(first, last)    删除区间[first, last) 删除的区间的内容
+```
+<hr/>
+
+```
+(1) 格式1：substr()             s2 = s1.substr()  拷贝字符串
+
+(2) 格式2：substr(pos)          s2 = s1.substr(5) 从第5个字符拷贝到最后
+
+(3) 格式3：substr(pos, len)     s2 = s1.substr(5, 3) 从第5个字符拷贝3个字符
+```
