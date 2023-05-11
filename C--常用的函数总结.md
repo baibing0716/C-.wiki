@@ -148,7 +148,7 @@ int *p = lower_bound(v, v + v.size(), 3);                  # *p = 3
        int maxIndex = max_element(a, a + a.size()) - a;
        int minIndex = min_element(a, a + a.size()) - a;
 ```
-# 7. erase函数、substr函数
+# 7. C++字符串处理erase函数、substr函数、find函数
 ```
 (1) 格式1: erase(pos, len);      删除起始位置：pos   删除从起始位置算长度：len
 
@@ -164,4 +164,25 @@ int *p = lower_bound(v, v + v.size(), 3);                  # *p = 3
 (2) 格式2：substr(pos)          s2 = s1.substr(5) 从第5个字符拷贝到最后
 
 (3) 格式3：substr(pos, len)     s2 = s1.substr(5, 3) 从第5个字符拷贝3个字符
+```
+<hr/>
+
+```
+处理字符串查找的find 函数的返回值 成功返回第一次出现的pos 失败 string::npos
+(1) size_t find(const string& substr, size_t pos = 0);                 # 默认从字符串的起始位置查找
+
+(2) size_t find(const char* substr, size_t pos = 0);                   # 查找的子串的类型const char*
+
+(3) size_t find(const char* substr, size_t pos = 0, size_t n);         # 从pos开始查找 查找长度为n字符数组
+
+(4) size_t find(char c, size_t pos = 0);                               # 查找单个字符
+```
+<hr/>
+
+```
+通用的查找函数find
+格式: ForwardInterator find (ForwardInterator first,  ForwardInterator last, const T& val);         # 在区间查找特点值返回值为迭代器
+
+格式：ForwardInterator serach(ForwardInterator srcfirst, ForwardInterator srclast,                  # 查找子串中特定子串在源串中特定源串
+                              ForwardInterator dstfist, ForwardInterator dstlast);
 ```
