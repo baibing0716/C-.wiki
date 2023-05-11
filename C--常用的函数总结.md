@@ -186,3 +186,29 @@ int *p = lower_bound(v, v + v.size(), 3);                  # *p = 3
 格式：ForwardInterator serach(ForwardInterator srcfirst, ForwardInterator srclast,                  # 查找子串中特定子串在源串中特定源串
                               ForwardInterator dstfist, ForwardInterator dstlast);
 ```
+# 8. accumulate函数
+## 8.1 accumulate函数前言
+```
+功能：（1）求和 （2）求连乘的结果  （3）string的合并
+
+头文件： #include <numeric>
+
+函数原型：
+
+格式1： template<class InputIterator, class T>
+        constexpr T accumulate(InputIterator first, InputIterator last, T init);                     # 计算给定初值init + 给定范围[first, last)中范围的和
+
+格式2： template<class InputIterator, class T, class BinaryOP>
+        constexpr T accumulate(InputIterator first, InputIterator last, T init, BinaryOP op);        # 利用二元函数op求和
+```
+## 8.2 accumulate函数的实例
+```
+vector<int> v {1, 2, 3, 4, 5};
+int sum = accumulate(v.begin(), v.end(), 0);                              # 求数组的和    0（初值） + 1 + 2 + 3 + 4 + 5
+int product = accumulate(v.begin(), v.end(), 1, std::multiplies<int>());  # 求数组的乘积  1 （初值）x 1 x 2 x 3 x 4 x 5
+auto dash_fold = [](string a, int b) {
+    return std::move(a) + '_' + std::to_string(b);
+};
+string s1 = accumulate(std::next(v.begin()), v.end(), to_string(v[0]), dash_fold);        # 用首元素开始 顺序构造 1-2-3-4-5
+string s1 = accumulate(std::next(v.rbegin()), v.rend(), to_string(v.back()), dash_fold);  # 用尾元素开始 逆序构造 5-4-3-2-1
+```
