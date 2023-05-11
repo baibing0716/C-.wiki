@@ -9,7 +9,7 @@
 
 (3) 字符串的拼接、分割（按照特定字符）
 
-(6) 进制转换、保留小数位数等
+(4) 进制转换、保留小数位数等
 
 使用的注意点：
  
@@ -160,3 +160,42 @@ a
 test
 ```
 ###
+<hr/>
+
+# 5. stringstream进行进制转换及设定输出的格式
+## 5.1 十进制转十六进制（int）
+```
+    int i = 20;
+    stringstream ss;
+
+    ss << std::hex << i;                        // std::dec 十六进制 转 十进制
+
+    string res(ss.str());
+    cout << res << endl;  
+输出结果：
+14
+```
+## 5.2 用setfilling和setw设置 输出数值的长度，补齐前面缺少的0
+```
+    int i = 20;
+    stringstream ss;
+
+    ss << std::setfill('0') << std::setw(sizeof(int) * 2) << std::hex << i;
+
+    string res(ss.str());
+    cout << res << endl;
+    return 0;
+
+输出结果：
+00000014
+```
+## 5.2 流控制
+```
+std::setw ：需要填充多少个字符,默认填充的字符为' '空格
+
+std::setfill：设置std::setw将填充什么样的字符，如:std::setfill('*')
+
+std::setbase(n)：将输出数据转换为n进制
+
+std::setprecision()：控制输出流显示浮点数的数字个数，C++默认的流输出数值有效位是6, 通常在这之前先设置std::fixed()
+```
