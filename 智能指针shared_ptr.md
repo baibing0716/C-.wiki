@@ -23,7 +23,9 @@ shared_ptr 和 unique_ptr的共有操作：
 
   shared_ptr<T> p(q)   p是shared_ptr q的拷贝： q的引用计数++, q中智能指针的类型必须能转化为T*
 
-  p = q                p、q均为shared_ptr, 所指的类型必须能相互转化，q的引用计数++，p的引用计数--，若p.use_count() = 0; p管理的内存将被释放 
+  p = q                p、q均为shared_ptr, 所指的类型必须能相互转化，q的引用计数++，p的引用计数--，若p.use_count() = 0; p管理的内存将被释放
+
+  p.unique()           若p.use_count()为1，返回true,否则返回false 
 ```
 ### 2. 内部采用引用计数，详见如下图
 ![](https://img-blog.csdnimg.cn/5f693d90c02c4a9ab4d888be04f83e0f.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L2NwcF9sZWFybmVy,size_16,color_FFFFFF,t_70#pic_center)
@@ -66,12 +68,12 @@ shared_ptr<Person> sp2(new Person(2));
 cout << "sp1.use_count() = " << sp1.use_count() << endl;
 cout << "sp2.use_count() = " << sp2.use_count() << endl;
 
-sp1 = sp2;                     //赋值构造
+sp1 = sp2;                     //赋值构造（两个智能指针绑定）      sp1的引用计数-- sp2的引用计数++
 
 cout << "sp1.use_count() = " << sp1.use_count() << endl;
 cout << "sp2.use_count() = " << sp2.use_count() << endl;
 
-shared_ptr<Person> sp3(sp1);   //拷贝构造
+shared_ptr<Person> sp3(sp1);   //拷贝构造 (两个智能指针绑定)    sp1的引用计数++
 
 cout << "sp1.use_count() = " << sp1.use_count() << endl;
 cout << "sp2.use_count() = " << sp2.use_count() << endl;
@@ -96,6 +98,21 @@ cout << "sp3.use_count() = " << sp3.use_count() << endl;
 3.使用use_count()函数获取该块类型地址的shared_ptr变量的个数<br/>
 <hr/>
 
+```
+多个独立的shared_ptr指向同一块内存，会发生内存泄露
+int *a = new int(60);
+
+shared_ptr<int> p1(a);
+shared_ptr<int> p2(a);
+
+cout << *p1 << endl;
+cout << p1.use_count() << endl;
+
+cout << *p2 << endl;
+cout << p2.use_count() << endl;
+
+// 会发生内存泄露： 两个独立shared_ptr同时指向同一个内存空间，该内存会被释放两次
+```
 **4.2 shared_ptr智能指针的构造**
 ```
 1). shared_ptr< T > sp1; 空的shared_ptr，可以指向类型为T的对象
@@ -140,14 +157,22 @@ make_shared函数的主要功能是在动态内存中分配一个对象并初始
 shared_ptr<int> up3 = make_shared<int>(2);                  // 多个参数以逗号','隔开，最多接受十个
 shared_ptr<string> up4 = make_shared<string>("字符串");
 shared_ptr<Person> up5 = make_shared<Person>(9);
+shared_ptr<string> up4 = make_shared<string>(10, '9');      // 9999999999
 ```
 
 ```
 4.3.2 赋值
-share_ptr<int> up1(new int(10));
-share_ptr<int> up2(new int(20));
+shared_ptr<int> up = new int(0);                           // XXXXX 错误
+shared_ptr<int> up1(new int(10));
+shared_ptr<int> up2(new int(20));
 up1 = up2;                                                  //up1的计数归0, up2(new int(20))将共享new int(20)给up1,则new int(20)的引用计数为2
 
+错误原因：
+  接受指针参数的智能指针构造是explicit的，因此不能将一个内置指针隐式转换为一个智能指针，必须要采用直接初始化的方式进行初始化智能指针；
+shared_ptr<int> clone(int p) 
+{
+    return new int(p);                   // 也是错误的
+}
 ```
 **4.4 主动释放对象、重置**
 ```
@@ -271,3 +296,60 @@ BBB : construct func
 
 结论分析：<br>
 **A中有B的智能指针，B中有A的智能指针，只能有单方获得管理**
+
+### 7. 普通指针和shared_ptr对比
+```
+void use1(T arg) 
+{
+    shared_ptr<FOO> p = factory(arg);     // 函数中使用p
+}// p离开作用域，指向的内存会被自动释放掉
+
+解释：
+    由于p是use1函数的局部变量，在use1函数finish的时候p会被销毁，p被销毁前，检查p的引用计数并检查其是否为0;
+   
+     此例假定p是唯一引用factory返回对象的内存, p则会被销毁; 若有其它shared_ptr也指向此块内存，它则不会被释放
+
+shared_ptr<FOO> use2(T arg) 
+{
+    shared_ptr<FOO> p = factory(arg);     // 函数中使用p
+    return p;                             // return p使得引用计数进行了递增操作
+}// p离开作用域，指向的内存不会被释放掉
+
+void use1(T arg) 
+{
+    FOO* p = factory(arg);     // 函数中使用p, 但不delete
+}// p离开作用域，指向的内存不会被释放掉
+
+```
+### 8. shared_ptr作为函数参数传递-----本质 值传递，实参会被拷贝，引用计数自增
+```
+void test(shared_ptr<int> p)
+{
+    ++*p;
+    count << "值传递，引用计数++" << p.use_count() << endl;
+}
+
+int* a = new int(999);
+shared_ptr<int> p1(a);
+
+cout << *p1 << endl;
+cout << p1.use_count() << endl;
+
+test(p1);
+cout << *p1 << endl;
+cout << p1.use_count() << endl;
+```
+### 9. 普通指针内存交给了shared_ptr后就不能用普通指针来访问shared_ptr所指的内存
+```
+void test(shared_ptr<int> p)
+{
+    ++*p;
+    count << "值传递，引用计数++" << p.use_count() << endl;
+}
+
+int *x = new int(1024);
+test(x);                    // XXXXX 不能将int* 转化为shared_ptr<int>
+
+test(shared_ptr<int>(x));   // OK
+cout << *x << endl;         // XXXXX 此时的x是一个悬空指针，其值未定义
+```
