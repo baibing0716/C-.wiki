@@ -41,7 +41,7 @@ res = x^y; (表示x的y次方)
 
 开方的运算:
 float sqrt(float x);
-double sqrt(float x);
+double sqrt(double x);
 
 如果要对一个int x进行开方
 格式 int res = (int)sqrt(x + 1.0);             或者 int res = (int)sqrt(x * 1.0);
