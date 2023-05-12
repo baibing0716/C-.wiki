@@ -38,6 +38,26 @@ fpclassify(arg) 将浮点arg 分类成如下的几个宏
  long double pow(long double x, long double y)
  long double pow(long double x, int y) 
 res = x^y; (表示x的y次方)
+
+开方的运算:
+float sqrt(float x);
+double sqrt(float x);
+
+如果要对一个int x进行开方
+格式 int res = (int)sqrt(x + 1.0);             或者 int res = (int)sqrt(x * 1.0);
+
+判断一个数是不是质数
+bool isPrimeNum(int x)
+{
+    int end = (int)sqrt(1.0 * x);
+    for (int i = 2; i <= end; i++)           // 判断的终止条件为什么是end，因为一个数的最大因子不可能超过本身的一半
+    {
+        if (n % i == 0) {
+            return false;   
+        }
+    }
+    return true;
+}
 ```
 # 5. 取路径名、取文件名
 ```
