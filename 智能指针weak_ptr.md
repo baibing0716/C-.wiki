@@ -1,6 +1,9 @@
 # 智能指针weak_ptr
 ## 1. 智能指针weak_ptr的来源
+    weak_ptr是一种弱引用，指向shared_ptr所管理的对象;
+
    为配合 shared_ptr 而引入的一种智能指针来协助 shared_ptr 工作, 它只可以从一个 shared_ptr 或另一个 weak_ptr 对象构造。
+
    弱指针存在的意义在于，在使用客户对象的时候，如果客户对象已经销毁了依然可以引用客户对象而不至于崩溃。弱引用指针在使用客户对象时需要转成shared_ptr,如果客户对象删除了，会提示失败
 ## 2. 智能指针的weak_ptr特点
    1) **其weak_ptr的构造和析构不会引起引用计数的增加或减少。**
@@ -167,3 +170,12 @@ AAA : destruct func<br/>
 **当两个类相互包含对方类的shared_ptr的时候，其中一个类中成员变量必须使用weak_ptr否则易造成内存泄漏<br/>**
 <hr/>
  
+# weak_ptr模板类的使用注意点
+```
+(1) 创建weak_ptr必须用shared_ptr来进行初始化
+
+(2) 由于对象可能不存在，因此使用weak_ptr时不能用weak_ptr直接访问对象，必须调用lock
+
+    w.lock()     成功返回 shared_ptr对象 失败 返回nullptr
+    w.expired()  成功返回 true           失败 返回false       true: w.use_count()返回引用计数 > 0   false w.use_count()返回引用计数 = 0
+```
