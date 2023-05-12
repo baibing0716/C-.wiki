@@ -1,6 +1,29 @@
 # 智能指针shared_ptr
 ### 1. shared_ptr的作用：
-  多个指针变量共享特定的内存空间
+  允许多个指针指向同一个对象,所有的智能指针都是模板，创建的时候必须提供类型
+```
+shared_ptr 和 unique_ptr的共有操作：
+
+  shared_ptr<T> sp、unique_ptr<int>up 空智能指针，指向类型为T的对象
+ 
+  p 将p用作一个条件判断，若p指向一个对象，则为true
+
+  *p 解引用，获得它所指向的对象
+
+  p->成员变量 等价于 (*p).成员变量
+
+  p.get() 返回p保存的指针，若智能指针释放了其对象，返回的指针所指向的对象也就消失了
+
+  swap(p, q) 交换p、q中的指针，p.swap(q)
+```
+<hr/>
+```
+  make_shared<T> (args) 返回一个shared_ptr, 指向一个动态分配类型为T的对象，args初始化此对象的参数
+
+  shared_ptr<T> p(q)   p是shared_ptr q的拷贝： q的引用计数++, q中智能指针的类型必须能转化为T*
+
+  p = q                p、q均为shared_ptr, 所指的类型必须能相互转化，q的引用计数++，p的引用计数--，若p.use_count() = 0; p管理的内存将被释放 
+```
 ### 2. 内部采用引用计数，详见如下图
 ![](https://img-blog.csdnimg.cn/5f693d90c02c4a9ab4d888be04f83e0f.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L2NwcF9sZWFybmVy,size_16,color_FFFFFF,t_70#pic_center)
 <hr/>
