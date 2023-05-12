@@ -1,3 +1,7 @@
+# 常用算法函数
+```
+https://blog.csdn.net/qq_37529913/article/details/126005866
+```
 # 1. 对数计算函数
 ```
 exp(n) 计算e的n次方 
