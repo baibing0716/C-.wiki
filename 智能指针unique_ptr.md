@@ -5,8 +5,8 @@ a、复制和赋值会改变资源的所有权，不符合人的直觉。<br/>
 b、在 STL 容器中使用auto_ptr存在重大风险，因为容器内的元素必需支持可复制（copy constructable）和可赋值（assignable）。<br/>
 c、不支持对象数组的操作<br/>
 ### 2.unique_ptr特点
-a、基于排他所有权模式：两个指针不能指向同一个资源<br/>
-b、无法进行左值unique_ptr复制构造，也无法进行左值复制赋值操作，但允许临时右值赋值构造和赋值<br/>
+a、基于排他所有权模式：两个指针不能指向同一个资源，即独占所指的对象<br/>
+b、无法进行左值unique_ptr复制构造，也无法进行左值复制、赋值操作，但允许临时右值赋值构造和赋值<br/>
 c、保存指向某个对象的指针，当它本身离开作用域时会自动释放它指向的对象。<br/>
 d、在容器中保存指针是安全的<br/>
 ### 3.对于unique_ptr的特性解释
@@ -200,4 +200,17 @@ template <typename T>
 void function(T&& param);        //param就是一个万能引用
 
 auto&& a = b;                    //a就是一个万能引用
+```
+# 6. unique_ptr不能拷贝、复制，但可以作为函数的参数和返回值
+```
+unique_ptr<int> clone1(int p) 
+{
+    return unique_ptr<int>(new int(p));
+}
+
+unique_ptr<int> clone2(int p) 
+{
+    unique_ptr<int> ret(new int(p));
+    return ret;
+}
 ```
