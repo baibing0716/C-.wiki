@@ -54,3 +54,36 @@ FILE(GLOB MAIN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)                # 必�
 
 FILE(GLOB MAIN_HEAD ${CMAKE_CURRENT_SOURCE_DIR}/include/*.h)
 ```
+### 1.5 编译源文件时指定其头文件搜索目录
+```
+FILE(GLOB MAIN_HEAD ${CMAKE_CURRENT_SOURCE_DIR}/include/*.h)
+
+INCLUDE_DIRECTORIES(${MAIN_HEAD})                                        # 编译时指定头文件的路径
+
+或INCLUDE_DIRECTORIES(绝对路径)
+```
+
+### 1.6 编译成库文件（动态库、静态库）
+```
+   ADD_LIBRARY(库名 STATIC/SHARED 源文件1 源文件2 ...) 
+
+CMAKE_MINIMUM_REQUIRED(VERSION 3.15)
+PROJECT(test)
+
+FILE(GLOB MAIN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)             # 定义生成动态库的源文件
+INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR}/include)              # 编译动态库源文件的头文件搜索路径
+
+SET(LIBRARY_OUT_PATH /home/baibing/shared/)                           # 指定动态库生成的路径
+ADD_LIBRARY(calc SHARED ${MAIN_SRC})                                  # 最终生成的库名 libcalc.so
+
+最后两个指令也可以改成如下：
+SET(LIBRARY_OUT_PATH /home/baibing/static/)                           # 指定动态库生成的路径
+ADD_LIBRARY(calc STATIC ${MAIN_SRC})                                  # 最终生成的库名 libcalc.a    
+
+Linux格式生成库名：
+     lib + 库名 + .so
+     lib + 库名 + .a
+Windows格式生成库名：
+     lib + 库名 + .dll
+     lib + 库名 + .lib
+```
