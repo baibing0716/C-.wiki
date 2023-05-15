@@ -93,6 +93,8 @@ INCLUDE(file [OPTIONAL])                                           # 用来载�
 
 INCLUDE(module [OPTIONAL])                                         # 用来载入CMake模块
 
+INCLUDE_DIRECTORIES(路径)                                          # 编译源文件时 指定头文件的搜索路径
+
 ADD_EXECUTABLE(target source_file...)                              # 增加可执行目标文件，target 由 source_file 生成
 
 ADD_SUBDIRECTORY(source_dir [binary_dir][EXCLUDE FROM ALL])        # 增加子目录
