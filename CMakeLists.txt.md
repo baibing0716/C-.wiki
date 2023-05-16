@@ -155,3 +155,245 @@ ADD_EXECUTABLE(app ${MAIN_SRC})
 # exe文件执行要链接的动态库----放到最后一行
 TARGET_LINK_LIBRARIES(app calc)                                           # app 要执行的应用程序 calc要链接的动态库名称
 ```
+# 2. 字符串操作
+```
+LIST(APPEND 变量名 追加元素1 追加元素2 ......)
+
+LIST(REMOVE_ITEM 变量名 要删除元素1 要删除元素2 ......)                     # 比如要制作一个库 但要过滤该文件夹目录下的若干个文件 则需要删除没有用的
+
+LIST(LENGTH 变量名 新的变量名)                                             # 获取变量名的长度 保存到新的变量名中
+
+LIST(GET 变量名 索引1 索引2 ... 新的变量名)                                 # 按照index获取变量名中的item index从0开始 -1表示最后一个，把item保存到新的变量名中
+
+LIST(JOIN 变量名 连接符 新的变量名)                                         # 将原LIST的各个ele以新的连接符号连接起来 生成新的字符串变量 保存到新的变量名中
+
+LIST(FIND 变量名 值 新的变量名)                                             # 在原LIST中查找值 若存在 新的变量名中存的是值在LIST中的index 不存在 返回-1
+
+LIST(INSERT 变量名 指定索引 指定ele1 指定ele2......)                        # 在原LIST中指定位置 插入多个元素
+
+LIST(PREPEND 变量名 指定ele1 指定ele2......)                               # 在原LIST中0号索引 插入多个元素
+
+LIST(POP_BACK 变量名 [新的变量名])                                         # 在原LIST中删除最后一个元素 [保存到新的变量名中]
+
+LIST(POP_FRONT 变量名 [新的变量名])                                        # 在原LIST中删除第一个元素 [保存到新的变量名中]
+
+LIST(REMOVE_AT 变量名 索引1 索引3 ......)                                  # 删除指定索引的元素
+
+LIST(REMOVE_DUPLICATES 变量名)                                            # 删除原LIST中重复的元素
+
+LIST(REVERSE 变量名)                                                      # 反转原LIST中的各个元素
+
+LIST(SORT 变量名 [COMPARE <compare>] [CASE <case>] [ORDER <order>])       # 对原LIST基于一定的规则排序
+
+Compare可选:
+    String        按照字母顺序排序
+    FILE_BASENAME 按照basename对路径名进行排序
+    NATURAL       按照自然数顺序进行排序
+
+Case可选：  
+    SENSITIVE     大小写敏感
+    INSENSITIVE   大小写不敏感
+
+Order可选：
+    ASCENDING     升序
+    DESCENDING    降序
+示例：
+SET(TEMP "tempStr")
+FILE(GLOB MAIN_SRC1 ${CMAKE_CURRENT_SOURCE_DIR}/src1/*.cpp)
+FILE(GLOB MAIN_SRC2 ${CMAKE_CURRENT_SOURCE_DIR}/src2/*.cpp)
+LIST(APPEND MAIN_SRC1 ${MAIN_SRC1} ${MAIN_SRC2} ${TEMP})
+
+FILE(GLOB MAIN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+LIST(REMOVE_ITEM MAIN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/test.cpp)      # 制作库的时候删除没用的test.cpp
+```
+# 3. 自定义宏的开关选项
+```
+#include <stdio.h>
+#define NUMBER 3
+
+int main()
+{
+   int a = 10;
+#ifdef DEBUG
+   printf("I am engineer, I can't climb!\n");
+#endif
+   for (int i = 0; i < NUMBER; ++i) {
+       printf("hello cmake.\n");
+   }
+   return 0;
+}
+
+CMakeLists.txt中指定了
+
+ADD_DEFINITIONS(-DDEBUG)                # -D宏名1 -D宏名2 ...... 指定编译时的多个宏名
+```
+# 4. CMakeLists.txt的嵌套
+## 4.1 CMake的嵌套前言
+```
+1级节点
+   2级节点（1）
+       3级节点（a）
+
+   2级节点（2）
+       3级节点（b）
+
+   2级节点（3）
+       3级节点（c）
+   ......
+
+1级节点: 最顶层的节点也称根节点（除去root外其余全是子节点）
+
+1级节点：CMakeLists.txt中的变量全局有效，所有的子节点都可以访问1级节点中定义的变量
+
+父节点： 子节点可以使用父节点CMakeLists.txt中的变量
+
+子节点： 子节点自己的变量只可以自己使用
+```
+## 4.2 CMake的嵌套命令
+```
+# 父节点编译的时候 编译子节点目录下的文件（指定父子关系）
+ADD_SUBDIRECTORY(子节点的目录)                                 # 通常这样用 后面的2个可选参数一版都省略 
+                                                              # binary_dir: 输出文件路径 EXCLUDE_FROM_ALL显示构建在子路径下的目标
+|--CMakeLists.txt
+|--calc
+|   |--add.cpp
+|   |--sub.cpp
+|   |--mul.cpp
+|   |--div.cpp
+|   |--CMakeLists.txt
+|
+|--include
+|   |--calc.h
+|   |--sort.h
+|
+|--sort
+|   |--insert.cpp
+|   |--select.cpp
+|   |--CMakeLists.txt
+|
+|--test1
+|   |--calc.cpp
+|   |--CMakeLists.txt
+|
+|--test2
+|   |--sort.cpp
+|   |--CMakeLists.txt
+
+分析需求：
+calc目录：   提供算法库
+include目录：头文件定义(源文件引用该目录)
+sort目录：   排序算法的实现
+test1目录：  测试排序算法
+test2目录：  测试算法库
+
+算法库、排序算法可以制作成库; (生成静态库：库文件较少  生成动态库：库文件较多)
+生成两个可执行文件 test1.exe test2.exe
+```
+## 4.3 写CMakeLists.txt
+```
+根节点的CMakeLists.txt
+  cmake_minimum_required(VERSION 3.15)
+  project(test)
+  
+  # 定义变量 --全局的提供给各个子节点
+  # (1) 自定义生成静态库calc、sort的路径 路径若不存在则会自动创建
+  set(LIBPATH ${PROJECT_SOURCE_DIR}/lib)
+
+  # (2) 自定义生成最终exe文件的存放路径
+  set(EXECPATH ${PROJECT_SOURCE_DIR}/bin)
+
+  # (3) 自定义源文件包含头文件的路径（子节点若需要 需加载）
+  set(HEADPATH ${PROJECT_SOURCE_DIR}/include)
+
+  # (4) 自定义最终生成的库的名字
+  set(CALCLIB calc)
+  set(SORTLIB sort)
+ 
+  # (5) 自定义最终生成的exe文件名字
+  set(APPNAME1 app1)
+  set(APPNAME2 app2)
+
+  # (6) 当前节点添加子目录----目录名称必须保持一致
+  add_subdirectory(calc) 
+  add_subdirectory(sort)
+  add_subdirectory(test1)
+  add_subdirectory(test2)
+```
+<hr/>
+
+```
+calc目录下CMakeLists.txt
+
+  cmake_minimum_required(VERSION 3.15)
+  project(calc)
+  
+  # 搜索源文件
+  aux_source_directory(./ SRC)
+  # 源文件包含的头文件目录
+  include_directories(${HEADPATH})                  # HEADPATH是父节点定义的
+  # 指定当前库的输出路径
+  set(LIBRARY_OUTPUT_PATH, ${LIBPATH})              # LIBPATH是父节点定义的 LIBRARY_OUTPUT_PATH是cmake本身的宏
+
+  # 定义最终生成的库
+  set(${CALCLIB} STATIC ${SRC})                     # CALCLIB也是父节点定义的
+```
+<hr/>
+
+```
+  sort目录下CMakeLists.txt
+
+  cmake_minimum_required(VERSION 3.15)
+  project(sort)
+  
+  # 搜索源文件
+  aux_source_directory(./ SRC)
+  # 源文件包含的头文件目录
+  include_directories(${HEADPATH})                  # HEADPATH是父节点定义的
+  # 指定当前库的输出路径
+  set(LIBRARY_OUTPUT_PATH, ${LIBPATH})              # LIBPATH是父节点定义的 LIBRARY_OUTPUT_PATH是cmake本身的宏
+
+  # 定义最终生成的库
+  set(${SORTLIB} STATIC ${SRC})                     # CALCLIB也是父节点定义的
+```
+<hr/>
+
+```
+  test1目录下CMakeLists.txt
+
+  cmake_minimum_required(VERSION 3.15)
+  project(test1)
+  
+  # 搜索源文件
+  aux_source_directory(./ SRC)
+  # 源文件包含的头文件目录
+  include_directories(${HEADPATH})                  # HEADPATH是父节点定义的
+  # 链接静态态库的路径
+  link_directories(${LIBPATH})
+  # 要链接的静态库的名称
+  link_libraries(${CALCLIB})
+  # 设置exe文件的输出路径
+  set(EXECUTABLE_OUTPUT_PATH ${EXECPATH})
+  
+  add_executable(${APPNAME1}, ${SRC})
+```
+<hr/>
+
+```
+  test1目录下CMakeLists.txt
+
+  cmake_minimum_required(VERSION 3.15)
+  project(test2)
+  
+  # 搜索源文件
+  aux_source_directory(./ SRC)
+  # 源文件包含的头文件目录
+  include_directories(${HEADPATH})                  # HEADPATH是父节点定义的
+  # 链接静态态库的路径
+  link_directories(${LIBPATH})
+  # 要链接的静态库的名称
+  link_libraries(${SORTLIB})
+  # 设置exe文件的输出路径
+  set(EXECUTABLE_OUTPUT_PATH ${EXECPATH})
+  
+  add_executable(${APPNAME2}, ${SRC})
+```
