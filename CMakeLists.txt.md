@@ -397,3 +397,25 @@ calc目录下CMakeLists.txt
   
   add_executable(${APPNAME2}, ${SRC})
 ```
+## 4.4 静态库生成的时候链接静态库、动态库
+```
+  sort目录下CMakeLists.txt
+
+  cmake_minimum_required(VERSION 3.15)
+  project(sort)
+  
+  # 搜索源文件
+  aux_source_directory(./ SRC)
+  # 源文件包含的头文件目录
+  include_directories(${HEADPATH})                  # HEADPATH是父节点定义的
+  # 指定当前库的输出路径
+  set(LIBRARY_OUTPUT_PATH, ${LIBPATH})              # LIBPATH是父节点定义的 LIBRARY_OUTPUT_PATH是cmake本身的宏
+  # 生成sort库的时候链接calc库
+  link_directories(${LIBPATH})
+  # 要链接的静态库名称
+  link_libraries(${CALCLIB})
+
+  # 定义最终生成的库
+  add_library(${SORTLIB} STATIC ${SRC})                     # CALCLIB也是父节点定义的
+  target_link_libraries(${SORTLIB} ${CALCLIB})              # 假设CALCLIB为.so 且得注释掉link_libraries(${CALCLIB})行
+```
