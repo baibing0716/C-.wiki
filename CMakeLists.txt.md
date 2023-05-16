@@ -379,7 +379,7 @@ calc目录下CMakeLists.txt
 <hr/>
 
 ```
-  test1目录下CMakeLists.txt
+  test2目录下CMakeLists.txt
 
   cmake_minimum_required(VERSION 3.15)
   project(test2)
