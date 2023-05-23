@@ -1,5 +1,5 @@
 # 一. Linux中结构体的宏的特性
-1. 获得结构体(TYPE类型)的变量成员(MEMBER)在此结构体中的偏移量
+## 1. 获得结构体(TYPE类型)的变量成员(MEMBER)在此结构体中的偏移量
 ```
 #define offsetof(TYPE, MEMBER) ((size_t) &((TYPE *)0)->MEMBER)
 
@@ -9,6 +9,19 @@
 （3）&( ( (TYPE *)0 )->MEMBER )         取出数据成员的地址。由于TYPE的地址是0，这里获取到的地址就是相对MEMBER在TYPE中的偏移。
 （4）(size_t)(&(((TYPE*)0)->MEMBER))    结果转换类型。对于32位系统而言，size_t是unsigned int类型；对于64位系统而言，size_t是unsigned long类型。
 ```
+## 2. Linux系统的限制
 ```
+（1）编译时的限制 如int规定的INT_MAX, INT_MIN，编译时的限制一般以【头文件】的形式存在
+
+（2）运行时的限制 分为（a）与文件目录有关的  （b）与文件目录无关的
+
+（a）与文件目录有关的
+/* 所有函数返回值：若成功，返回相应值；若出错，返回 -1 */
+long pathconf(const char *pathname, int name);   // 用路径名作为参数  
+
+long fpathconf(int fd, int name);                // 用文件描述符作为参数  
+
+（b）与文件目录无关
+long sysconf(int name);
 
 ```
