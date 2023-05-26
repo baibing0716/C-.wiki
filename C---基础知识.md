@@ -216,6 +216,25 @@ int main()
 howareyou
 howareyou
 ```
+## 3.5 传递参数的是左值
+```
+void test(int* p1)                      # p1 = p
+{
+   int* q =(int*)malloc(sizeof(int));
+   p1 = q;
+   free(q);
+   printf("testfunc: addr %p\r\n", p1);
+}
+
+int main(int argc, char** argv)
+{
+    int *p = NULL;
+    test(p);
+    printf("addr %p\r\n", p);              # 结果为null 因为p是左值 
+    return 0;
+}
+
+```
 # 四、为什么禁用拷贝构造函数、赋值构造函数
 ```
 (1) 
