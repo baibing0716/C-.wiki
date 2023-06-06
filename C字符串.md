@@ -297,3 +297,37 @@ int main()
     cout << "V2 res = " << compareVersion_V2(v1, v2) << endl;
 }
 ```
+# 四、C++的字符串和各种基础数据类型转换
+```
+基础数据类型转换为string，利用C++提供的to_string即可
+#include <string>                             // to_string经过了重载
+
+string to_string(int val)
+string to_string(float val)
+string to_string(double val)
+string to_string(long val)
+string to_string(long double val)
+string to_string(long long val)
+string to_string(unsigned val)
+string to_string(unsigned long val)
+string to_string(unsigned long long val)
+
+string转化为 char* char[]-------data()函数、c_str()函数
+
+其它方式
+    1）stringstream流的方式
+    2）stoi()等函数族
+    3）C语言系列的字符串转化为各种类型 
+      (a) snprintf
+      (b) atoi()等函数族
+               
+```
+<hr/>
+
+```
+char* char[]转化为string-------直接赋值即可 
+
+（1）atoi()等函数族
+（2）snprintf()格式化
+（3）sstream流
+```
