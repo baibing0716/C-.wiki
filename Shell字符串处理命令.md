@@ -253,7 +253,8 @@ sed -i -e "s/My/I/g" -e "/s/Linux/Windows/g" luffcity.txt
 // sed 插入和追加 行
 sed -i "2a This is new add line1" luffcity.txt      ## 在第2行后追加（新行为第3行）
 sed -i "4i This is new add line2" luffcity.txt      ## 在第4行前追加（新行为第4行）
-sed -i "2a Hello world\n Welcome here!"             ## 在第2行追加2行 
+sed -i "2a Hello world\n Welcome here!"             ## 在第2行追加2行
+sed -i "2a\     This is new add line3" luffcity.txt ## 在第3行插入固定格式前有空格语句This is new add line3
 
 // sed 空地址 表示全范围
 sed -i "a --------" luffcity.txt                    ## 在sed内置命令a后空格 表示空地址 在每一行后面都添加分隔符 --------
