@@ -302,15 +302,15 @@ int main()
 基础数据类型转换为string，利用C++提供的to_string即可
 #include <string>                             // to_string经过了重载
 
-string to_string(int val)
-string to_string(float val)
-string to_string(double val)
-string to_string(long val)
-string to_string(long double val)
-string to_string(long long val)
-string to_string(unsigned val)
-string to_string(unsigned long val)
-string to_string(unsigned long long val)
+string to_string(int val)                                                int stoi(const string& str, size_t* idx = 0, int base = 10);
+string to_string(float val)                                              float stof(const string& str, size_t* idx = 0);
+string to_string(double val)                                             double stod(const string& str, size_t* idx = 0);
+string to_string(long val)                                               long stol(const string& str, size_t* idx = 0, int base = 10);
+string to_string(long double val)                                        long double stold(const string& str, size_t* idx = 0);
+string to_string(long long val)                                          long long stoll(const string& str, size_t* idx = 0);
+string to_string(unsigned val)                                
+string to_string(unsigned long val)                                      unsigned long stoul(const string& str, size_t* idx = 0, int base = 10);
+string to_string(unsigned long long val)                                 unsigned long long stoull(const string& str, size_t* idx = 0, int base = 10);
 
 string转化为 char* char[]-------data()函数、c_str()函数
 
@@ -330,4 +330,63 @@ char* char[]转化为string-------直接赋值即可
 （1）atoi()等函数族
 （2）snprintf()格式化
 （3）sstream流
+```
+# 五: 字符串的分割
+```
+(1) find + substr                              --- 常用
+   size_t pos = -1, begin = -1, end = -1;
+   string tmp;
+   string str = "192.168.1.100";
+   vector<string> res;
+   do {
+       pos = str.find('.', pos + 1);
+
+       begin = end + 1;
+
+       end = pos;
+
+       tmp = str.substr(begin, end - begin);
+
+       res.push_back(tmp);
+
+   } while (pos != string::npos);
+
+   for (int i = 0; i < res.size(); i++) {
+       cout << res.at(i) << endl;
+   }
+
+(2) getline() + stringstream类                 --- 常用
+
+    string src = "192.168.1.100";  // 分割的原串
+
+    vector<string> vres;           // 存放分割后结果
+
+    stringstream ss(src);
+
+    while (getline(ss, src, '.')) {
+        vres.push_back(src);              # 分割原串 不包含分隔符
+    }
+    for (int i = 0; i < vres.size(); i++) {
+        cout << vres.at(i) << endl;       # 192 168 1 100
+    }
+
+(3) 单纯的getline一般分割的是cin字符串
+
+string str;
+vector <string> res;
+while (getline(cin, str, '.'))
+{
+     res.push_back('.');
+}
+
+(4) stringstream 类只能以space键、tab键作为分割符分割
+string str;
+vector<string> vec;
+stringstream ss;
+getline(cin, str);
+ss << str;
+while (ss >> str)
+{
+    vec.push_back(str);
+}
 ```
