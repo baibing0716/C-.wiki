@@ -1,4 +1,21 @@
-一、Makefile文件的基本规则
+# 前言
+```
+1. 汇编阶段： 
+  （1）由编译完成 【.s文件】 转化为 【.obj】文件； 【.obj】文件：可重定位的的二进制文件
+  （2）生成各自的符号表，所有数据、指令都会生成符号
+2. 链接阶段：
+   (1) 合并所有的obj文件、合并符号表
+   (2) 核心：符号的重定位【将符号所分配的虚拟地址 写回 之前未分配正确地址的地方】
+3. 运行阶段：
+   (1) 对进程运行的虚拟空间地址和实际物理地址进行映射，创建页目录和页表
+
+   (2) 加载代码段和数据段
+
+   (3) 把可执行文件的的入口地址写入到CPU和PC寄存器
+```
+![编译](https://img-blog.csdnimg.cn/8a7bec42e4154ba985819a19804dd864.png?x-oss-process=image/watermark,type_d3F5LXplbmhlaQ,shadow_50,text_Q1NETiBAcXFfMTQxMDg4ODU2Mw==,size_20,color_FFFFFF,t_70,g_se,x_16)
+![](https://img-blog.csdnimg.cn/361324d4346449a88166f0217448dd95.png?x-oss-process=image/watermark,type_d3F5LXplbmhlaQ,shadow_50,text_Q1NETiBAcXFfMTQxMDg4ODU2Mw==,size_20,color_FFFFFF,t_70,g_se,x_16)
+# 一、Makefile文件的基本规则
 ```
 目标 目标名称: 依赖1 依赖2 ......
     命令1
