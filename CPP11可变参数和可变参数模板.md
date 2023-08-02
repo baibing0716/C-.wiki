@@ -203,7 +203,7 @@ void print(Args... args)
 ```
 # 4. C++17支持的变参模板展开
 ```
-// 通过constexpr (sizeof...(args) > 0)来判断是否结束了递归调用
+// 通过constexpr (sizeof...(args) > 0)来判断是否结束了递归调用，不需要再写递归结束的函数
 template<typename T, typename... Args>
 void print(T t, Args... args)
 {
