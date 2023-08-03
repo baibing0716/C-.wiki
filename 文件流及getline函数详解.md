@@ -96,3 +96,96 @@ fstream  iofile;             // 定义一个输入输出文件流对象----既�
 
 （4） 通过流对象关闭文件
 ```
+## 2.3 文件流的OP
+### 2.3.1 open函数
+```
+open函数
+/*
+    作用：打开文件
+    参数：
+          filename: 字符型指针 指定要打开的文件名
+          mode：    打开文件的方式（默认是以文本方式打开文件）
+          access:   指定了文件系统的属性，一般取默认值即可
+    返回值：无  
+*/
+void open(const unsigned char* filename, int mode,  int access=filebuf:openprot);
+
+对于mode取值通常有如下的组合
+ios::in|ios::out               表示以读写的方式打开文件（默认以文本方式打开文件）
+ios::in|ios::binary            表示以二进制读的方式打开文件
+ios::out|ios::binary           表示以二进制写的方式打开文件
+ios::in|ios::out|ios::binary   表示以二进制读写的方式打开文件
+
+还有一些不常见的mode取值
+ios::app                       表示以追加的方式打开文件，若文件不存在，则创建
+ios::in                        表示以读的方式打开文件，  若文件不存在，报ERROR        xxxxxx
+ios::out                       表示以写的方式打开文件，  若文件不存在，则创建
+ios::trunc                     表示清除文件的所有内容,   若文件不存在，则创建
+ios::binary                    表示以二进制的方式打开文件
+ios::nocreate                  表示打开一个已有的文件，  若文件不存在，报ERROR        xxxxxx
+ios::noreplace                 若打开的文件已存在，                   报ERROR        xxxxxx
+
+对于文件流的默认mode如下：
+ifstream   mode默认 ios::in
+ofstream   mode默认 ios::out|ios::trunc
+fstream    mode默认 ios::in|ios::out|ios::app
+
+通常用法：
+fstream fs;
+fs.open("demo.txt");
+if (!fs.is_open()) 
+{
+    cout << "文件打开失败" <<endl;
+    // 打开文件失败的处理
+}
+```
+### 2.3.2 文件读写
+```
+（1） 读写文本文件
+
+（2） 读写二进制文件
+
+（3） 随机文件读写
+```
+<hr/>
+
+```
+(1) 读写文本文件
+
+写入：  (I) operator<<       (II) ostream& put(int);           // int类型的参数表示写入的字节数
+
+读出：  (I) operator>>       (II) int get();          (III) istream& get(int); 
+
+       (IV) istream& get(char*, int cnt, char delim);  (V)istream& getline(char*, int cnt);
+
+----------------------------------------------------------------------------------------------------------
+
+(2) 读写二进制文件
+
+仅一种方式写入： ostream& write(const char* buffer, int len);
+
+仅一种方式读出： ostream& read(const char* buffer, int len);
+
+----------------------------------------------------------------------------------------------------------
+
+（3）随机文件的读写
+
+输入流操作：
+tellg();                            // 返回当前的文件输入流指针的位置
+seekg(绝对位置);                    // 输入流文件指针绝对偏移
+seekg(相对位置, 参照位置);          // 输入流的文件指针相对偏移
+
+输出流操作：
+tellp();                            // 返回当前的文件输出流指针的位置
+seekp(绝对位置);                    // 输出流文件指针绝对偏移
+seekp(相对位置, 参照位置);          // 输出流的文件指针相对偏移
+
+参照位置如下：
+ios::begin  =  0
+ios::cur    =  1
+ios::end    =  2
+
+示例：
+infile.seekg(100);                 // 输入流文件指针从前移动100个字节
+infile.seekg(-50, ios::cur);       // 输入流文件指针从后移动50个字节
+```
