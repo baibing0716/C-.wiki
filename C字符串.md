@@ -89,7 +89,7 @@ strm::eofbit         | strm流的eofbit类静态成员，指出流达到了文�
 strm::goodbit        | strm流的goodbit类静态成员，指出流处于正常状态，未发生任何错误
 
 2. 流的状态判断、get流状态、清除流状态、set流状态 函数
-s.eof()              | 若流s的eofbit置位，则返回true
+s.eof()              | 若流s的eofbit置位，则返回true    EOF end of file 当读入结尾时，不再读取； （1）直接输入EOF (2) Windows Ctrl + Z  Linux/MacOS Ctrl + D
 
 s.fail()             | 若流s的failbit或badbit置位，则返回true
 
