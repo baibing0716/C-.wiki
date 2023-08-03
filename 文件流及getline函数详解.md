@@ -228,10 +228,42 @@ int main()
 
     }
     os.close();
-    system("pause");
     return 0;
 }
 ```
 ### 2.5 读文件示例
 ```
+#include <iostream>
+#include <string>
+#include <fstream>
+
+using namespace std;
+
+
+int main()
+{
+    ifstream in;
+    string name;
+    int age;
+    in.open("text.txt");
+    if (!in.is_open()) {
+       cout << "open file text.txt failed" << endl;
+       return -1;
+    }
+    while (1) {
+       if (in.eof()) {                                ## 这里是文件流结束的时候
+           break;
+       }
+       in >> name;
+       cout << name << "\t";
+
+       in >> age;
+       cout << age << endl;
+       // cout << name << "\t" << age << endl;        ## 如果用这行进行读取的话，最后一行数据会被读取两遍
+
+    }
+    in.close();
+    system("pause");
+    return 0;
+}
 ```
