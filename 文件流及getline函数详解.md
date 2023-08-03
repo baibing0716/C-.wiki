@@ -73,3 +73,26 @@ cout << str << endl;         # 假定标准输入的字符串为 aa,bb,cc
 getline(cin, str, ',');
 cout << str << endl;         # 输出的结果为aa
 ```
+# 二、文件流对象操作
+## 2.1 C++中IO流、文件流、字符串流之间的关系
+![](https://img-blog.csdnimg.cn/20200205123355748.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L2NwcF9sZWFybmVy,size_16,color_FFFFFF,t_70)
+
+## 2.2 文件流对象的定义和文件流对象执行流程
+```
+#include <fstream>
+
+ifstream in;                 // 定义一个文件输入流对象----通俗的说 in用来read文件
+
+ofstream out;                // 定义一个文件输出流对象----out用来write文件
+
+fstream  iofile;             // 定义一个输入输出文件流对象----既可以read文件也可write文件
+
+
+（1） 定义如上的文件流对象
+
+（2） 通过流对象打开文件
+
+（3） 通过流对象对文件进行读写
+
+（4） 通过流对象关闭文件
+```
