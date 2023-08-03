@@ -189,3 +189,49 @@ ios::end    =  2
 infile.seekg(100);                 // 输入流文件指针从前移动100个字节
 infile.seekg(-50, ios::cur);       // 输入流文件指针从后移动50个字节
 ```
+### 2.3.3 关闭文件
+```
+infile.close();                     // 通过流关闭文件即可
+```
+### 2.4 写文件示例
+```
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+int main()
+{
+    string name;
+    int age;
+
+    ofstream os;
+    os.open("text.txt", ios::out | ios::trunc);
+    if (!os.is_open()) {
+       cout << "open file text.txt failed." << endl;
+       return -1;
+    }
+    while (1) {
+       if (cin.eof()) {                         // 用Ctrl + Z模拟流的结束
+          break;
+       }
+       cout << "pls input name: ";
+       cin >> name;
+
+       //os << name << "\t";           
+
+       cout << "pls input age: ";
+       cin >> age;
+
+       //os << age << endl;
+
+        os << name << "\t" << age << endl;     // 这一句可以被注释掉的两句进行替换
+
+    }
+    os.close();
+    system("pause");
+    return 0;
+}
+```
+### 2.5 读文件示例
+```
+```
