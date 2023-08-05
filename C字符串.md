@@ -390,3 +390,85 @@ while (ss >> str)
     vec.push_back(str);
 }
 ```
+# 六、字符串查找
+## 6.1 string头文件中的find系列函数
+```
+/*
+    作用： 查找一个字符、字符串从pos开始
+    
+    参数： str 搜索的子串
+           pos 搜索的起始位置【默认从0开始】
+           
+    返回值：
+        成功：找到的子串的首字符位置
+        失败：返回npos
+*/
+// (1) 第一类 查找区间[pos, npos]
+----------------------------------------------------------------------------------------------------
+size_type find( const basic_string& str, size_type pos = 0 ) const;
+size_type find( CharT ch, size_type pos = 0 ) const noexcept;
+
+
+
+// (2) 从左向右查找第一次出现的一个字符、字符串从pos开始; 
+
+// 查找区间[pos, npos]， 模糊匹配
+constexpr size_type find_first_of( const basic_string& str, size_type pos = 0 ) const noexcept;
+size_type find_first_of( CharT ch, size_type pos = 0 ) const noexcept;
+
+
+// (3) 从左向右查找第一次出现的一个字符、字符串从[pos, npos]; 
+constexpr size_type find_last_of( const basic_string& str, size_type pos = 0 ) const noexcept;
+size_type find_last_of( CharT ch, size_type pos = 0 ) const noexcept;
+
+
+
+// 以上函数的取反操作从右向左 查找区间[0, pos]; 因此pos = string::npos或pos = src.size() - 1;
+size_type rfind( const basic_string& str, size_type pos = 0 ) const;
+size_type rfind( CharT ch, size_type pos = 0 ) const noexcept;
+
+
+constexpr size_type find_first_not_of( const basic_string& str, size_type pos = 0 ) const noexcept;
+size_type find_first_not_of( CharT ch, size_type pos = 0 ) const noexcept;
+
+
+constexpr size_type find_last_not_of( const basic_string& str, size_type pos = 0 ) const noexcept;
+size_type find_last_not_of( CharT ch, size_type pos = 0 ) const noexcept;
+```
+## 6.2 cstring头文件C字符串的查找
+```
+/*
+    作用： 在源串str中查找单个字符ch匹配地址
+
+    参数：
+           str: 被检索的源串
+
+           ch: 查找的特定子串
+           
+    返回值：
+
+            成功：返回指向该字符串中第一次出现的字符的指针
+
+            失败：返回NULL
+*/
+const char* strchr( const char* str, int ch );
+
+      char* strchr(       char* str, int ch );
+
+
+// 成功：在源串str中查找子串target首次匹配地址                     失败：NULL
+const char* strstr(const char* str, const char* target );
+
+char* strstr(  char* str, const char* target );
+
+
+// 以上的镜像操作
+const char* strrchr( const char* str, int ch );
+
+      char* strrchr(       char* str, int ch );
+
+      
+const char* strrstr(const char* str, const char* target );
+
+char* strrstr(  char* str, const char* target );
+```
