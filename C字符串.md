@@ -490,4 +490,48 @@ str.erase(remove_if(str.begin(), str.end(), [](char c){return c == ' ';}), str.e
 
 std::string::iterator it = std::remove(str.begin(), str.end(), ' ');
 str.erase(it, str.end());
+
+########
+boost库给出bind函数没有参数个数的限制
+std::ptr_fun的作用：将函数转化为函数对象，原本的isspace只能当作一个函数指针，并不能作为参数进行传递 缺点：只能转化一元、二元的函数对象
+std::not1的作用：构造一个与谓词结果相反的一元函数对象（原本函数参数有一个）
+std::not2的作用：构造一个与谓词结果相同的二元函数对象（原本函数参数有两个）
+
+#include <iostream>
+#include <functional>      // std::not1
+#include <algorithm>       // std::count_if
+#include <vector>
+using namespace std;
+typedef struct IsOdd {
+   bool operator() (const int& x)const {return x % 2 == 1;}
+   typedef int argument_type;                                // argument_type是fuction<T>调用参数的类型
+}IsOdd_t;
+
+void test () {
+   vector<int> v = {1, 2, 3, 4, 5};
+   int cx = std::count_if(v.begin(), v.end(), std::not1(IsOdd()));  // calculate is not odd cnt
+   std::cout << "num = " << cx << std::endl;
+}
+
+void test2() {
+  int val[]  = {5, 3, 4, 9, 1, 7, 6, 2, 8};
+  // 升序
+  std::function<bool(int, int)> asc = [](int a, int b) {return a < b; }; // asc是函数对象 （升序操作）
+  // 原本升序 实则是降序
+  std::sort(val, val + 9, std::not2(asc));                               // asc是二元函数对象 取反（降序操作）
+  for (auto& i : val) {
+      std::cout << i << " ";
+  }
+  std::cout << endl;
+}
+
+int main()
+{
+   test();
+   test2();
+   return 0;
+}
+输出结果：
+num = 2
+9 8 7 6 5 4 3 2 1
 ```
