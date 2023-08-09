@@ -472,3 +472,22 @@ const char* strrstr(const char* str, const char* target );
 
 char* strrstr(  char* str, const char* target );
 ```
+# 七、去除字符串前后的空格
+```
+// 去除前空格
+str.erase(0, str.find_first_not_of(" "));                                                       // 建议采用
+
+str.erase(str.begin(), std::find_if(str.begin(), str.end(), std::not1(std::ptr_fun(::isspace))));
+
+
+// 去除后空格
+str.erase(str.find_last_not_of(" ") + 1);                                                      // 建议采用此种方式（可以去除任意想去掉的字符）
+
+str.erase(std::find_if(str.rbegin(), str.rend(), std::not1(std::ptr_fun(::isspace))).base(), str.end());
+
+// 去除前后空格
+str.erase(remove_if(str.begin(), str.end(), [](char c){return c == ' ';}), str.end());        // 建议采用此种方式
+
+std::string::iterator it = std::remove(str.begin(), str.end(), ' ');
+str.erase(it, str.end());
+```
