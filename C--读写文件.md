@@ -288,6 +288,73 @@ int main(){
 name=cxn
 ```
 # 二、CSV文件的读写
+## 2.1 csv文件格式
+```
+name1,name2,name3,name4,name5,name6         # 列名 （总共6列）
+str1,str2,str3,str4,str5,str6               # 横向：一条记录 纵向：每列有多少数据
+str1,str2,str3,str4,str5,str6
+```
+## 2.2 csv文件读
+## 2.3 csv文件写
+```
+(1) 按照列名 写入一列数据
+#include <string>
+#include <fstream>
+#include <vector>
+void write_csv(std::string filename, std::string colname, std::vector<int> vals)
+{
+    std::ofstream myFile(filename);     
+    // Send the column name to the stream
+    myFile << colname << "\n";
+     
+    // Send data to the stream
+    for(int i = 0; i < vals.size(); ++i)
+    {
+        myFile << vals.at(i) << "\n";
+    }
+     
+    // Close the file
+    myFile.close();
+}
+（2）同时对多列写入多行数据
+void write_csv(std::string filename, std::vector<std::pair<std::string, std::vector<int>>> dataset)
+{
+    std::ofstream myFile(filename);    
+    // Send column names to the stream
+    for(int j = 0; j < dataset.size(); ++j)
+    {
+        myFile << dataset.at(j).first;
+        if(j != dataset.size() - 1) myFile << ","; // No comma at end of line
+    }
+    myFile << "\n";
+    
+    // Send data to the stream
+    for(int i = 0; i < dataset.at(0).second.size(); ++i)
+    {
+        for(int j = 0; j < dataset.size(); ++j)
+        {
+            myFile << dataset.at(j).second.at(i);
+            if(j != dataset.size() - 1) myFile << ","; // No comma at end of line
+        }
+        myFile << "\n";
+    }
+    
+    // Close the file
+    myFile.close();
+}
+
+测试：
+    std::vector<int> vec1(100, 1);
+    std::vector<int> vec2(100, 2);
+    std::vector<int> vec3(100, 3);
+
+    std::vector<std::pair<std::string, std::vector<int>>> vals = {{"列名1", vec1}, {"列名2", vec2}, {"列名3", vec3}};
+
+    write_csv("write_cols_2.csv", vals);
+
+    write_csv("write_cols_1.csv", "列名", vec1); 
+```
+## 2.4 csv文件测试
 
 # 三、yaml文件的读写
 
