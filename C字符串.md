@@ -389,6 +389,67 @@ while (ss >> str)
 {
     vec.push_back(str);
 }
+--------------------------------------------------------C语言的方式------------------------------
+（5）strtok_r
+char* strtok(char* str, const char* delim);
+
+char* strtok_r(char* str, const char* delim, char** saveptr);      
+// strtok_r是strtok的可重入版本（线程安全版本）;
+
+实现原理：strtok函数中对于分割后剩余字符串存在一个静态变量中，多线程时会引起静态变量冲突，
+
+而strtok_r则让用户传入的指针为每个用户的saveptr重新申请变量，保证了线程安全
+
+
+char str[] = "now # is the time for all # good men to come to the # aid of their country";
+
+char* delim = "#";                 // 第二个参数的类型char* 类型  
+
+char* res = NULL;
+
+char* saveptr = NULL;
+
+res = strtok_r(str, delim, &saveptr);
+while (res != NULL) {
+    printf("res is \"%s\"\n", res);
+    res = strtok_r(NULL, delim, &saveptr);
+}
+输出结果：
+res is "now "
+res is " is the time for all "
+res is " good men to come to the "
+res is " aid of their country"
+（6）scanf默认是以WhiteSpace、Comma作为分隔符 【scanf是以键盘作为输入，sscanf是以字符串作为输入源】
+int sscanf(const char* str, const char* format, ......);                           // 根据format的格式进行格式化数据 成功：返回转化后参数的个数 失败： -1
+
+sscanf的几种妙用
+（I） 分割字符串以特点格式
+    char str[] = "now # is the time for all # good men to come to the # aid of their country";
+    char s1[1024] = {};
+    char s2[1024] = {};
+    char s3[1024] = {};
+    char s4[1024] = {};
+    if (-1 != sscanf(str, "%[^#]#%[^#]#%[^#]#%s", s1, s2, s3, s4)) {       // format格式：%[^#] 匹配非#的任意字符，贪婪性
+        printf("s1 = %s\n", s1);
+        printf("s2 = %s\n", s2);
+        printf("s3 = %s\n", s3);
+        printf("s4 = %s\n", s4);
+    }
+
+匹配格式： 
+ 
+ （A）%*s或%*d   跳过数据，%*2d选择跳过几个数字，不然%*d会跳过所有的数字 （跳过数字、跳过字符）
+
+ （B）%[num]s    指定读取num数字所设置的宽度的数据（读几个数据）
+
+  (C) %[a-z]     匹配a-z中任意字符（尽可能匹配）
+
+  (D) %[abc]     匹配a、b、c中一个
+
+  (E) %[^a]      匹配非a的任意字符
+
+  (F) %[^a-z]    表示读取除a-z以外所有的字符
+
 ```
 # 六、字符串查找
 ## 6.1 string头文件中的find系列函数
