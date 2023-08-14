@@ -569,6 +569,28 @@ char* strrstr(  char* str, const char* target );
 ```
 # 七、去除字符串前后的空格
 ```
+---------------------------------------------erase--------------------------------
+(1) iterator erase(iterator it)    删除指定位置（某个字符）
+
+(2) iterator erase(iterator first, iterator last)   删除指定范围
+
+(3) string& erase(size_t pos = 0, size_t len = npos) 删除指定长度
+
+解释：（1）、（2）的返回值为迭代器string::iterator，（3）的返回值为string类型
+string str = "This is an example sentance.";
+（I）删除指定字符
+string::iterator it = str.begin() + 9;
+str.erase(it);
+cout << str << endl;                                   // 输出结果: This is a example sentance.  如果直接：cout << str.erase(str.begin() + 9);报错
+
+（II）删除指定范围
+str.erase(str.begin() + 5, str.end() - 9);
+cout << str << endl;                                   // 输出结果: This sentance. 如果直接 cout << str.erase(str.begin() + 5, str.end() - 9) << endl;
+
+（III）删除指定长度
+cout << str.erase(10, 8) << endl;                      // 输出结果：This is an sentance. 可以直接cout输出
+---------------------------------------------erase--------------------------------
+
 // 去除前空格
 str.erase(0, str.find_first_not_of(" "));                                                       // 建议采用
 
