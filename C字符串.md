@@ -450,6 +450,40 @@ sscanf的几种妙用
 
   (F) %[^a-z]    表示读取除a-z以外所有的字符
 
+    char str1[100] = {};
+    scanf("12345", "%s", str1);
+    printf("str1 = %s\n", str1);                               // 输出结果：如果输入enter键结束 str1 = 【空】 如果输入Ctrl+D结束，输出结果 输入字符 =
+
+
+    int year, month, day, hour, minute, second;
+    sscanf("2023/08/14 09:26:53", "%d/%d/%d %d:%d:%d", &year, &month, &day, &hour, &minute, &second);
+    printf("time = %d-%d-%d %d:%d:%d\n", year, month, day, hour, minute, second);       // 输出结果：time = 2023-8-14 9:26:53
+
+
+    char str2[100] = {};
+    sscanf("1234abcd", "%*d%s", str2);
+    printf("str2 = %s\n", str2);                                // 输出结果：abcd  【跳过数字】
+
+
+    char str3[100] = {};
+    sscanf("1234+abc1234", "%[^]", str3);                       // 输出结果：str3 = 【结果为空】
+    printf("str3 = %s\n", str3);
+
+
+    char str4[100] = {};
+    sscanf("1234+abc1234", "%[]", str4);                        // 输出结果：str4 = 【结果为空】
+    printf("str4 = %s\n", str4);
+
+    char str5[100] = {};
+    sscanf("1234+abc1234", "%[^a-z]", str5);                    // 输出结果：str5 = 1234+【若遇到a-z则跳出匹配】
+    printf("str5 = %s\n", str5);
+
+
+    char str6[100] = {};
+    sscanf("123456abcdefBFRGU7890", "%[1-9a-z]", str6);         // 输出结果：str6 = 123456abcdef【匹配1-9a-z】
+    printf("str6 = %s\n", str6);
+
+
 ```
 # 六、字符串查找
 ## 6.1 string头文件中的find系列函数
