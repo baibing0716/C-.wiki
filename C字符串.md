@@ -512,7 +512,7 @@ constexpr size_type find_first_of( const basic_string& str, size_type pos = 0 ) 
 size_type find_first_of( CharT ch, size_type pos = 0 ) const noexcept;
 
 
-// (3) 从左向右查找第一次出现的一个字符、字符串从[pos, npos]; 
+// (3) 从左向右查找最后一次出现的一个字符、字符串从[pos, npos]; 
 constexpr size_type find_last_of( const basic_string& str, size_type pos = 0 ) const noexcept;
 size_type find_last_of( CharT ch, size_type pos = 0 ) const noexcept;
 
@@ -529,6 +529,20 @@ size_type find_first_not_of( CharT ch, size_type pos = 0 ) const noexcept;
 
 constexpr size_type find_last_not_of( const basic_string& str, size_type pos = 0 ) const noexcept;
 size_type find_last_not_of( CharT ch, size_type pos = 0 ) const noexcept;
+
+##### 查找所有子串在主串中出现的位置
+string str = "This is an example sentance.";
+int i = 1;
+int position = 0;
+while ((position = str.find("e", position)) != string::npos) {
+    cout << "pos" <<  "位置: " << position << endl;
+    position++;
+}
+输出结果如下：
+pos位置: 11
+pos位置: 17
+pos位置: 20
+pos位置: 26
 ```
 ## 6.2 cstring头文件C字符串的查找
 ```
