@@ -108,3 +108,72 @@ int test_and_clear_bit(int nr, void* ptr);
 // 将地址ptr的nr位 翻转， 并且返回nr位原来的值
 int test_and_change_bit(int nr, void* ptr);
 ```
+# 二、GCC的内置原子操作函数
+## 2.1 原子操作和互斥锁
+```
+互斥锁：针对的是多线程临界资源，实现互斥；性能较原子操作而言，较低
+
+原子操作：一般来说并发环境下针对的是单个变量，性能较高，适用范围窄
+```
+## 2.2 GCC内置原子操作的API
+```
+__sync_*系列的built-in函数族
+
+// 返回值：原来更新前的值
+type __sync_fetch_and_add(type* ptr, type val, ...);
+
+type __sync_fetch_and_sub(type* ptr, type val, ...);
+
+type __sync_fetch_and_or(type* ptr, type val, ...);
+
+type __sync_fetch_and_xor(type* ptr, type val, ...);
+
+type __sync_fetch_and_and(type* ptr, type val, ...);
+
+type __sync_fetch_and_nand(type* ptr, type val, ...);
+
+// 返回值：更新后的值
+type __sync_add_and_fetch(type* ptr, type val, ...);         // +
+
+type __sync_sub_and_fetch(type* ptr, type val, ...);         // -
+
+type __sync_or_and_fetch(type* ptr, type val, ...);          // or
+
+type __sync_xor_and_fetch(type* ptr, type val, ...);         // xor
+
+type __sync_and_and_fetch(type* ptr, type val, ...);         // and
+
+type __sync_nand_and_fetch(type* ptr, type val, ...);        // not and
+
+解释：可扩展参数 ... 用来表示哪些变量需要memory barrier
+
+      memory barrier: 内存屏障，是同步指令；  由于现代计算机为提高性能而采取"乱序执行"，所以需要memory barrier
+
+      memory barrier作用：同步内存中写操作结果；因此内存屏障一般放在写操作之后，读操作之前
+
+      memory barrier类型： （1）acquire barrier 不允许将barrier之【后】的memory读取指令 move到barrier之【前】(类似Linux kernel中wmb())
+
+                           （2）release barrier 不允许将barrier之【前】的memory读取指令 move到barrier之【后】(类似Linux kernel中rmb()) 
+
+                            (3) full barrier    不论是前移到后，还是后移到前都不允许（类似Linux kernel中mb()）
+
+      memory barrier语法： __sync_synchronize();                  // 在执行读某块内存之前，执行此语句，进行了内存屏障的同步
+```
+
+## 2.3 GCC原子操作API之CAS
+```
+// 如果 oldval == newval, *ptr的值被写入 则返回 true
+bool __sync_bool_compare_and_swap(type* ptr, type oldval, type newval, ...); 
+
+// 返回值 操作之前的值
+type __sync_val_compare_and_swap(type* ptr, type oldval, type newval, ...);                  
+```
+
+## 2.4 GCC原子操作对整型数设置val或置0
+```
+// 将*ptr = val 返回值： *ptr之前的值
+type __sync_lock_test_and_set(type *ptr, type val, ...);
+
+// 将*ptr = 0
+void __sync_lock_release(type* ptr, ...);
+```
