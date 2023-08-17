@@ -356,3 +356,43 @@ test(x);                    // XXXXX 不能将int* 转化为shared_ptr<int>
 test(shared_ptr<int>(x));   // OK
 cout << *x << endl;         // XXXXX 此时的x是一个悬空指针，其值未定义
 ```
+### 10. 不能将this指针作为shared_ptr返回
+```
+// 返回this指针的错误做法
+class A
+{
+public:
+    shared_ptr<A> getSelf() {
+        return shared_ptr<A>(this);
+    }
+    ~A() {
+        cout << "destructor A" << endl;
+    }
+};
+
+int main()
+{
+    shared_ptr<A> sp1(new A);
+    shared_ptr<A> sp2 = sp1->getSelf();       // 会执行两遍的析构函数 原因：同一个this指针构造了两个智能指针 sp1、sp2(会导致重复的析构)
+    return 0;
+}
+
+// 返回this指针的正确做法
+class A ：public std::enable_from_this<A>
+{
+public:
+    shared_ptr<A> getSelf() {
+        return shared_from_this();
+    }
+    ~A() {
+        cout << "destructor A" << endl;
+    }
+};
+
+int main()
+{
+    shared_ptr<A> sp1(new A);
+    shared_ptr<A> sp2 = sp1->getSelf();       // 则sp1、sp2都会指向同一个this指针
+    return 0;
+}
+```
