@@ -155,9 +155,12 @@ make_shared函数的主要功能是在动态内存中分配一个对象并初始
 用法：make_shared<类型>(构造类型对象需要的参数列表);
 
 shared_ptr<int> up3 = make_shared<int>(2);                  // 多个参数以逗号','隔开，最多接受十个
-shared_ptr<string> up4 = make_shared<string>("字符串");
+shared_ptr<string> up4 = make_shared<string>("字符串");     
 shared_ptr<Person> up5 = make_shared<Person>(9);
 shared_ptr<string> up4 = make_shared<string>(10, '9');      // 9999999999
+
+解释：
+=左边 up3、up4、up5是存放在栈上 =右边是对象是存放在堆上
 ```
 
 ```
