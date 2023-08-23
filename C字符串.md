@@ -321,7 +321,25 @@ string转化为 char* char[]-------data()函数、c_str()函数
     3）C语言系列的字符串转化为各种类型 
       (a) snprintf
       (b) atoi()等函数族
-               
+       double            atof(const char* str);
+       int               atoi(const char* str);
+       long int          atol(const char* str);
+       double            strtod(const char* str, char** endptr);
+       long int          strtol(const char* str, char** endptr, int base);
+       unsigned long int strtoul(const char* str, char** endptr, int base);
+
+char str1[] = "12345 This is test content";
+char str2[] = "12ab";
+char* res1 = NULL;                 // 未转化的部分
+char* res2 = NULL;
+long int num1 = strtol(str1, &res1, 10);
+long int num2 = strtol(str2, &res2, 10);
+printf("num1 = %ld, res1 = %s\n", num1, res1);
+printf("num2 = %ld, res2 = %s\n", num2, res2);
+
+输出结果：
+num1 = 12345, res1 =  This is test content
+num2 = 12, res2 = ab
 ```
 <hr/>
 
