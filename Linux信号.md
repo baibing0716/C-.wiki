@@ -15,9 +15,25 @@
 ```
 kill - l      ## shell 命令查看当前OS支持的信号
 
-1) 标准信号 【1, 31】
+从实时性方面分类如下：
 
-2) 实时信号 【32,64】
+1) 非实时信号 【1, 31】
+
+2) 实时信号  【32,64】 
+        
+          SIGUSR1和SIGUSR2系统给用户提供的两个实时信号
+
+          内核对实时信号采取队列式管理： 【情形1】将某一个实时信号多次发送给一个进程，那么将会多次传递给进程此信号； 如果是非实时信号，只会传递一次
+
+          实时信号的传递顺序：假定多个不同实时信号处于等待状态，那么优先传递的是【信号编号最小的信号】
+
+          当发送实时信号时可以通过信号处理函数传递数据【int值或指针值】，接收信号的进程在信号处理函数中Get                                                          
+          
+从可靠性方面分类如下：
+
+1）可靠信号：   【信号不会丢失即使多次发送】        【支持排队】
+
+2）不可靠信号： 【信号在Deliver的过程中可能会丢失】 【不支持排队】
 ```
 # 二、信号【OS】send、【进程】receive
 ```
@@ -46,6 +62,7 @@ int pthread_kill(pthread_t tid, int signo);    //向线程发送信号编号为s
 void (*signal(int signo, void(*handler)(int)))(int);
 
 /*
+   signo:  除了SIGKILL和SIGSTOP之外的信号
    act:    新的信号处理函数和信号处理选项
    oldact: 旧的信号处理函数和信号处理选项
    成功： 0   失败： -1
@@ -58,8 +75,21 @@ int sigaction(int signo, const struct sigaction* act, struct sigaction* oldact);
     val：发送信号时携带的数据
 */
 int sigqueue(pid_t pid, int sig, const union sigval val);
---------------------------------------------------------------------------------------------
 
+// 阻塞（处于等待的一个或多个）信号，另一个信号到达是唤醒
+int sigwait(const sigset_t* set, int* sig);
+
+// 阻塞进程直至收到一个信号为止
+int pause(void);       
+--------------------------------------------------------------------------------------------
+// 信号集合
+#define _SIGSET_NWORDS (1024 / 8 * sizeof(unsigned long int))
+
+typedef struct {
+    unsigned long int __val[_SIGSET_NWORDS];
+}sigset_t;
+
+// 单个信号信息
 struct siginfo_t {
    int si_signo;             // 信号编号
    int si_errno;             // 错误码
@@ -87,7 +117,7 @@ struct siginfo_t {
 struct sigaction {
    void (*sa_handler)(int);
    void (*sa_sigaction)(int, siginfo_t*, void*);
-   sigset_t sa_mask;
+   sigset_t sa_mask;                                     // 信号集掩码 为了屏蔽某些信号
    int sa_flags;
    void (*sa_restorer)(void);
 };
@@ -109,3 +139,20 @@ sa_flags:     标志位
 sa_restorer: 指向一个恢复函数的指针，用于恢复某些机器状态
 ```
 # 三、进程对信号的处理、处理的机制
+```
+进程对信号的处理有三种方式： （1） SIG_DFL 系统默认对信号处理  （2）SIG_IGN 忽略信号  （3）自定义信号处理函数
+
+// 对signal函数的改写
+typedef void(*sig_t)(int);
+sig_t signal(int signo, sig_t handler);
+
+#define SIG_DFL((sig_t)0) 
+#define SIG_IGN((sig_t)1)
+#define SIG_ERR((sig_t)-1)                                   // signal函数调用出错返回
+```
+
+# 四、信号集的API
+```
+// （1）初始化信号集，集合中不包含任何信号
+int sigemptyset(sigset_t* set);
+```
