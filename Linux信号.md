@@ -48,15 +48,64 @@ void (*signal(int signo, void(*handler)(int)))(int);
 /*
    act:    新的信号处理函数和信号处理选项
    oldact: 旧的信号处理函数和信号处理选项
+   成功： 0   失败： -1
 */
 int sigaction(int signo, const struct sigaction* act, struct sigaction* oldact);
+
+/*
+    pid: 把信号发送给哪个进程
+    sig：发送的信号编号
+    val：发送信号时携带的数据
+*/
+int sigqueue(pid_t pid, int sig, const union sigval val);
 --------------------------------------------------------------------------------------------
+
+struct siginfo_t {
+   int si_signo;             // 信号编号
+   int si_errno;             // 错误码
+   int si_code;              // 信号code
+   int si_trapno;            // Trap number用于硬件生成信号
+
+   pid_t    si_pid;             // 发送信号的进程PID
+   uid_t    si_uid;             // 发送信号的进程的实际用户UID
+   int      si_status;          // 退出的值或信号
+   clock_t  si_utime;           // 用户消耗时间
+   clock_t  si_stime;           // 系统消耗时间
+   sigval_t si_value;           // 信号值====================
+  
+   int      si_int;             // Posix.1b信号的数据（旧版本）
+   int*     si_ptr;             // Posix.1b信号（旧版本）
+   int      si_overrun;         // 定时器超限计数
+   int      si_timerid;         // 定时器ID
+   void*    si_addr;            // 内存地址===================
+   long     si_band;            // Band Event
+
+   int      si_fd;              // 文件描述符
+   short    si_addr_lsb;        // 低位权重地址
+};
 
 struct sigaction {
    void (*sa_handler)(int);
    void (*sa_sigaction)(int, siginfo_t*, void*);
    sigset_t sa_mask;
+   int sa_flags;
    void (*sa_restorer)(void);
 };
+
+sa_handler ： 信号处理函数地址（SIG_IGN、SIG_DFL、自定义处理函数）
+
+sa_sigaction: 信号处理函数 【参数1】 信号编号 【参数2】 指向siginfo_t结构体指针  【参数3】 void类型指针 信号传递的数据 若无则NULL
+
+sa_mask:      在执行信号处理函数期间，阻塞哪些信号；【信号处理函数执行期间屏蔽哪些信号】
+
+sa_flags:     标志位 
+      
+              SA_NOCLDSTOP:  当子进程stop或restore时不会生成SIGCHLD信号 (no child stop)
+
+              SA_RESTART:    系统调用在接收到信号后被自动重启
+
+              SA_SIGINFO:    使用sa_sigaction字段中指定的信号处理器
+
+sa_restorer: 指向一个恢复函数的指针，用于恢复某些机器状态
 ```
 # 三、进程对信号的处理、处理的机制
