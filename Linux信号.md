@@ -59,6 +59,31 @@ struct task_struct {
 ```
 ## 1.5 信号掩码、等待信号集、信号产生的原因、进程对信号处理方式
 ```
+（1）信号掩码： kernel为每个进程维护了一个信号掩码；当进程收到一个属于信号掩码中定义的信号时，该信号将会被内核阻塞，
+
+               无法传递给进程进行处理，直到该信号从信号掩码中掩码中移除，内核才会把信号传递给进程得以处理；
+
+              （简言之：kernel为每个进程维护一个信号掩码列表，若从信号掩码中将信号移除，进程才能够处理该信号）
+
+（2）等待信号集： 等待信号集仅仅是一个掩码（位数组），该掩码数组【等待信号集】只能表名一个信号是否发生，不能表示其发生的次数；
+
+               如果同一个信号在阻塞状态下发生了多次，那么将会记录在等待信号集中，之后只会传递一次，这是标准信号的缺点之一；
+
+（3）信号产生的原因：（I）硬件异常： 硬件异常的错误会通知内核，内核会发送信号给相关的进程；
+
+                    （II）终端异常：CTRL+C组合键产生中断信号SIGINT，阻止终端运行的前台程序
+
+                                   CTRL+Z组合键产生暂停信号SIGSTOP, 暂停终端运行的前台程序
+
+                    （III）进程使用kill函数或终端调用kill命令 （涉及权限问题）
+
+                    （IV） 软件中断： 触发了某种软件条件（进程设置的定时器超时、进程执行CPU时间超限、进程的子进程退出等情况）
+
+（4）信号处理： 当信号到达进程后 （I） Ignore SIGSTOP和SIGKILL是不能被忽略，原因：这两种信号向kernel和root提供了使得进程终止或停止的可靠方法
+
+                               （II）Catch  进程执行自定义的信号处理函数
+                                
+                               （III）default 每一种信号kernel都有对应的默认处理方式（通常是 终止该进程）
 ```
 # 二、信号【OS】send、【进程】receive
 ```
@@ -83,9 +108,39 @@ kill [-信号名称] 进程PID             ## 命令行形式发送信号 如 ki
 */
 int kill(pid_t pid, int signo);     // 向进程pid发送信号编号为signo的信号
 
-int raise(int signo);               // 向自身进程发送信号编号为signo的信号
+int raise(int signo);               // 向自身进程发送信号编号为signo的信号     ======= kill(getpid(), signo)
 
 int pthread_kill(pthread_t tid, int signo);    //向线程发送信号编号为signo的信号
+
+int sigwait(const sigset_t* set, int* sig);    // 阻塞（处于等待的一个或多个）信号，另一个信号到达是唤醒
+
+/*
+    作用：该进程设置一个定时器，当时间到达给进程发送一个SIGALARM信号【不能循环触发，若想实现循环触发，在SIGALRM信号处理函数中再次调用alarm()函数】
+
+    参数： seconds = 0， 取消之前设置的alarm闹钟
+
+          seconds > 0;   当达到seconds再触发SIGALARM信号
+
+    返回值： 0 或 返回上一个alarm执行时剩余的秒数
+*/
+unsigned int alarm(unsigned int seconds);     // 向进程发送SIGALRM信号（定时器） 单位s秒
+
+int pause();                                  // 使得进程进入【暂停状态】，直到捕获一个信号，执行了信号处理函数并从该信号处理函数返回，pause才会返回
+
+void abort();                                 // 使得进程进入【终止状态】, 会生成一个核心转储文件，原理：kernel发送SIGABRT信号给进程，使得进程终止，并生成核心转储文件
+
+解释：
+（1） SIGABRT信号无论Block或Ignore，abort()调用都不会受到影响，总会终止进程
+
+ (2)  alarm的理解示例
+
+        定时5s                闹钟被reset为4s后执行
+ （I）  alarm(5)---->经过3s---->alarm(4)----->经过4s------->发送SIGALRM信号，进程收到信号，执行默认动作（终止进程）
+        返回0                  返回2
+
+ （II） 定时5s                闹钟被reset为4s后执行        闹钟被取消
+        alarm(5)---->经过3s---->alarm(4)----->经过3s------->alarm(0)
+        返回0                   返回2                       返回1
 --------------------------------------------------------------------------------------------
 
 编程进程处理信号：（将信号和信号处理函数进行绑定）
@@ -106,18 +161,12 @@ void (*signal(int signo, void(*handler)(int)))(int);
 int sigaction(int signo, const struct sigaction* act, struct sigaction* oldact);
 
 /*
-    作用：发送信号的系统调用，主要针对实时信号，可以携带参数与sigaction函数配合使用，sa_flags设置为SA_SIGINFO
+    【作用：发送信号的系统调用，主要针对实时信号，可以携带参数与sigaction函数配合使用，sa_flags设置为SA_SIGINFO】
     pid: 把信号发送给哪个进程
     sig：发送的信号编号
     val：发送信号时携带的数据
 */
-int sigqueue(pid_t pid, int sig, const union sigval val);
-
-// 阻塞（处于等待的一个或多个）信号，另一个信号到达是唤醒
-int sigwait(const sigset_t* set, int* sig);
-
-// 阻塞进程直至收到一个信号为止
-int pause(void);       
+int sigqueue(pid_t pid, int sig, const union sigval val);  
 --------------------------------------------------------------------------------------------
 // 信号集合
 typedef union sigval {
