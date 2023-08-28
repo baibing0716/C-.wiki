@@ -154,8 +154,8 @@ void (*signal(int signo, void(*handler)(int)))(int);
 
 /*
    signo:  除了SIGKILL和SIGSTOP之外的信号
-   act:    新的信号处理函数和信号处理选项
-   oldact: 旧的信号处理函数和信号处理选项
+   act:    新的信号处理函数和信号处理选项， 入参 新的信号处理方式 若NULL，则沿用旧的信号处理方式
+   oldact: 旧的信号处理函数和信号处理选项， 出参 旧的信号处理方式 若NULL，则不需要保存旧的信号处理方式
    成功： 0   失败： -1
 */
 int sigaction(int signo, const struct sigaction* act, struct sigaction* oldact);
@@ -213,9 +213,11 @@ struct sigaction {
    void (*sa_restorer)(void);
 };
 
-sa_handler ： 信号处理函数地址（SIG_IGN、SIG_DFL、自定义处理函数）
+sa_handler ： 信号处理函数地址（SIG_IGN、SIG_DFL、自定义处理函数）与signal函数的handler参数相同
 
-sa_sigaction: 信号处理函数 【参数1】 信号编号 【参数2】 指向siginfo_t结构体指针  【参数3】 void类型指针 信号传递的数据 若无则NULL
+sa_sigaction: 信号处理函数（上面的信号处理函数扩展）；若简单无参的信号处理函数直接采用sa_handler即可，复杂点则采用sa_sigaction（sa_handler和sa_sigaction互斥）
+
+             【参数1】 信号编号 【参数2】 指向siginfo_t结构体指针  【参数3】 void类型指针 信号传递的数据 若无则NULL
 
 sa_mask:      在执行信号处理函数期间，阻塞哪些信号；【信号处理函数执行期间屏蔽哪些信号】
 
@@ -227,7 +229,7 @@ sa_flags:     标志位
 
               SA_SIGINFO:    使用sa_sigaction字段中指定的信号处理器
 
-sa_restorer: 指向一个恢复函数的指针，用于恢复某些机器状态
+sa_restorer: 指向一个恢复函数的指针，用于恢复某些机器状态; 通常设置NULL
 ```
 # 三、进程对信号的处理、处理的机制
 ```
