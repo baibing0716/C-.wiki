@@ -35,6 +35,25 @@ kill - l      ## shell 命令查看当前OS支持的信号
 
 2）不可靠信号： 【信号在Deliver的过程中可能会丢失】 【不支持排队】
 ```
+## 1.4 PCB块中相关signal的内容
+```
+struct task_struct {
+    // ...
+    struct signal_struct*    signal;                       // 指向进程的信号描述符指针
+    struct sighand_struct*   sighand;                      // 指向进程的信号处理的函数的描述符指针
+    sigset_t                 blocked, real_blocked;
+    sigset_t                 saved_sigmask;
+    struct sigpending        pending;                      // 挂起的信号
+
+    unsigned long            sas_ss_sp;
+    size_t                   sas_ss_size;
+    unsigned                 sas_ss_flags;
+
+    struct callback_head*    task_works;
+    struct audit_context*    audit_context;
+    // ...
+};
+```
 # 二、信号【OS】send、【进程】receive
 ```
 头文件 
