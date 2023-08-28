@@ -13,6 +13,8 @@
 ```
 ## 1.3 信号的分类编号
 ```
+信号编号为0的信号，用于检测pid所指定的进程是否存在
+
 kill - l      ## shell 命令查看当前OS支持的信号
 
 从实时性方面分类如下：
@@ -89,6 +91,7 @@ void (*signal(int signo, void(*handler)(int)))(int);
 int sigaction(int signo, const struct sigaction* act, struct sigaction* oldact);
 
 /*
+    作用：发送信号的系统调用，主要针对实时信号，可以携带参数与sigaction函数配合使用，sa_flags设置为SA_SIGINFO
     pid: 把信号发送给哪个进程
     sig：发送的信号编号
     val：发送信号时携带的数据
@@ -102,6 +105,11 @@ int sigwait(const sigset_t* set, int* sig);
 int pause(void);       
 --------------------------------------------------------------------------------------------
 // 信号集合
+typedef union sigval {
+   int   sival_int;              // 是一个整型值
+   void* sival_ptr;              // 是一个void* 类型的指针
+}sigval_t;
+
 #define _SIGSET_NWORDS (1024 / 8 * sizeof(unsigned long int))
 
 typedef struct {
