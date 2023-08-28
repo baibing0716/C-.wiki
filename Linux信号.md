@@ -153,6 +153,18 @@ sig_t signal(int signo, sig_t handler);
 
 # 四、信号集的API
 ```
-// （1）初始化信号集，集合中不包含任何信号
+// （1）初始化信号集，集合中【不包含任何信号】
 int sigemptyset(sigset_t* set);
+
+// （2）初始化信号集，集合中【包含所有的信号】
+int sigfillset(sigset_t* set);
+
+//  (3) 向信号集中add一个信号
+int sigaddset(sigset* set, int signo);
+
+//  (4) 从信号集中del一个信号
+int sigdelset(sigset* set, int signo);
+
+//  (5) 判断当前signo是否在信号集中
+int sigismember(const sigset_t* set, int signo);
 ```
