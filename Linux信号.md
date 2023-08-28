@@ -152,6 +152,7 @@ sig_t signal(int signo, sig_t handler);
 ```
 
 # 四、信号集的API
+## 4.1 信号集的API
 ```
 // （1）初始化信号集，集合中【不包含任何信号】
 int sigemptyset(sigset_t* set);
@@ -167,4 +168,14 @@ int sigdelset(sigset* set, int signo);
 
 //  (5) 判断当前signo是否在信号集中
 int sigismember(const sigset_t* set, int signo);
+```
+## 4.2 获取信号描述信息
+```
+在Linux中，信号-------信号描述信息（字符串）
+
+(1) 获取信号描述信息方式一： sys_siglist[信号名称] 或 sys_siglist[信号编号]   类型 char*
+
+(2) 获取信号描述信息方式二： char* strsignal(int signo); 
+
+(3) 获取信号描述信息方式三： void psignal(int signo, const char* s);   // s表示在输出的时候加一些自己定义的字符串
 ```
