@@ -228,6 +228,12 @@ while (1) {
     
 }
 ```
+# 三、poll的机制
+```
+poll底层数据结构是链表，因此没有maxfd的限制
+
+int poll ()
+```
 # 四、epoll的机制
 ## 4.1 epoll的ET（edge trigger）和LT（level trigger）
 ```
@@ -243,4 +249,58 @@ socket的IO读写的状态：
 LT模式：一个事件只要有就会一直触发. EPOLLOUT事件: LT模式会一直触发   EPOLLIN事件：当缓冲区有数据时会一直触发EPOLLIN
 
 ET模式：只有一个事件从无到有才会触发
+```
+## 4.2 epoll中涉及的数据结构
+```
+typedef union epoll_data {
+   void        *ptr;
+   int          fd;
+   uint32_t     u32;
+   uint64_t     u64;
+} epoll_data_t;
+
+struct epoll_event {
+   uint32_t     events;      /* Epoll events */
+   epoll_data_t data;        /* User data variable */
+};
+```
+## 4.3 epoll的API
+```
+头文件 #include <sys/epoll.h>
+/*
+     作用： 创建一个epoll实例对象
+     参数： size只要设的 > 0即可
+     返回值：成功 返回非负epollfd 失败：-1
+*/
+int epoll_create(int size);                                                  // size > 0 即可，随便设一个大于0的数就可以 没有实际意义
+
+
+/*
+     参数：epfd: epoll_create函数的返回值 
+           
+           op:   EPOLL_CTL_ADD(增) 在epfd引用的epoll对象实例注册目标文件描述符fd（第三个参数），并将注册的fd和event进行关联（参数3、4进行关联）
+
+                 EPOLL_CTL_MOD(改) 更改与fd相关联的事件events(更改的是events)
+
+                 EPOLL_CTL_DEL(删) 在epfd引用的poll对象实例删除目标文件描述符fd(第三个参数), event(参数4)此时已经被忽略，可以设置NULL，参数4没有了意义
+
+           event->events成员见下面详解
+
+     返回值： 成功 0 失败 -1
+*/
+int epoll_ctl(int epfd, int op, int fd, struct epoll_event *event);                   // fd 和 event 是一种key-value形式 event和fd进行了绑定
+----------------------------------------------------------------------------------------------------------------------------------------------------
+struct epoll_event ev;
+ev.events = EPOLLIN | EPOLLEXCLUSIVE;                                                 // 这个事件成员是一个位掩码，由以下零个或多个可用事件类型一起OR组成
+ev.data.fd = serverfd;                                                                
+
+问题1： 为什么data的联合体中要用fd这个字段？   原因：网络编程中服务端serverfd相当于酒店迎宾者，需要对accept进来的各个客户端IO（用户），每个客户端网络连接都创建一个独立的cltfd（1V1服务 1个cltfd服务一个客户端连接），而ev.data采用联合体fd字段是【迎宾者角色】
+
+问题2： 为什么ev.data.fd = serverfd?          原因：event【参数4】和fd【参数3】是绑定的关系，需要fd监测ev.events事件掩码
+
+EPOLLIN:  关联的fd是用于读     通常迎宾者【serverfd是监测角色，读取cltfd的事件】关联fd即serverfd
+
+EPOLLOUT: 关联的fd是用于写     如果服务端需要回写给cltfd，则需要设置
+
+
 ```
