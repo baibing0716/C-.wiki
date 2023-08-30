@@ -41,6 +41,10 @@ IO分为两大类： 网络IO、文件IO
 
 
 异步IO产生背景：为实时应用提供一种解决方案，避免在执行IO操作时阻塞进程
+
+异步IO性能优化： proc文件系统下两个虚拟文件
+    /proc/sys/fs/aio-nr     文件提供了系统范围异步 I/O 请求现在的数目
+    /proc/sys/fs/aio-max-nr 文件是所允许的并发请求的最大个数;            最大个数通常是 64KB
 ```
 ![](https://img-blog.csdnimg.cn/img_convert/12585c478de719cb808ee57ef10a607e.png)
 ## 2.2 异步IO API
