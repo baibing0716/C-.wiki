@@ -141,7 +141,7 @@ ssize_t aio_return(const struct aiocb* aiocb);
 */
 int lio_listio(int mode, struct aiocb* const list[], int nent, struct sigevent* sigev);
 ```
-# 三、程序范例
+# 三、程序范例 编译时必须链接 -lrt否则链接时会失败
 ## 3.1 aio_read
 ```
 #include <stdio.h>
