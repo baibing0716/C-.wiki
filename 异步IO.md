@@ -1,4 +1,4 @@
-一、 IO分类
+# 一、 IO分类
 ```
 IO分为两大类： 网络IO、文件IO
 
@@ -38,6 +38,9 @@ IO分为两大类： 网络IO、文件IO
        直至内核完成IO请求然后调用返回给应用程序，应用程序解除阻塞往下执行
 
 异步IO：应用程序发起一个IO请求，应用程序不能立刻得到结果，【会直接返回】，而是在内核对IO请求完成之后，通过signal或callback通知应用程序IO完成
+
+
+异步IO产生背景：为实时应用提供一种解决方案，避免在执行IO操作时阻塞进程
 ```
 ![](https://img-blog.csdnimg.cn/img_convert/12585c478de719cb808ee57ef10a607e.png)
 ## 2.2 异步IO API
@@ -110,6 +113,31 @@ int aio_fsync(int op, struct aiocb* aiocb);
 int aio_suspend(const struct aiocb* const list[], int nent, const struct timespec* timeout);
 
 /*
+    作用：不想等待异步IO操作完成，尝试取消
+    参数： key-val格式
+    返回值：成功 ECANCELED 失败 对AIO控制块不产生任何修改和影响
 */
 int aio_cancel(int fd, struct aiocb* aiocb);
+
+/*
+    作用：判断异步IO执行情况，每个异步操作只能调用该函数1次，在异步操作完成后调用该函数，操作完成之前的结果是未定义
+
+    返回值： 失败 -1 aio_return函数本身调用失败 其它情况返回异步操作的结果，如read、write、fsync在调用成功后返回结果
+*/
+ssize_t aio_return(const struct aiocb* aiocb);
+
+/*
+    作用：通过该函数的参数 list[nent]数组形式的AIO控制块列表来描述IO请求
+
+    参数： mode LIO_WAIT  lio_listio函数在参数2指定的异步IO请求列表中所有异步IO操作完成后才能返回，此时sigev没有意义，可以置为NULL
+
+               LIO_NOWAIT lio_listio函数仅仅是将IO请求加入内核异步IO队列之后就返回，并不等待实际的IO操作
+
+          list 指向一个AIO控制块数组，指定了lio_listio操作
+          nent list数组中元素的个数
+
+          sigev 当所有异步IO操作完成之后，调用此参数指定的函数通知进程【调用lio_listio函数的进程】，如果当前进程不想被通知，可以置为NULL
+   返回值： 成功 0 失败 -1
+*/
+int lio_listio(int mode, struct aiocb* const list[], int nent, struct sigevent* sigev);
 ```
