@@ -141,3 +141,242 @@ ssize_t aio_return(const struct aiocb* aiocb);
 */
 int lio_listio(int mode, struct aiocb* const list[], int nent, struct sigevent* sigev);
 ```
+# 三、程序范例
+## 3.1 aio_read
+```
+#include <stdio.h>
+#include <errno.h>
+#include <aio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <fcntl.h>
+#define BUFFER_SIZE 1024
+
+int main() 
+{
+    struct aiocb aiocb;
+    bzero(&aiocb, sizeof(struct aiocb));
+
+    int fd = open("test.txt", O_RDONLY);
+    if (fd < 0) {
+        printf("open file test.txt failed\n");
+        return -1;
+    }
+    char buff[BUFFER_SIZE];
+    size_t size = read(fd, buff, sizeof(buff));
+    if (size <= 0) {
+        printf("read file content failed\n");
+        return -1;
+    }
+    printf("file content %s\n", buff);
+
+    // 填充 aiocb块
+    aiocb.aio_fildes = fd;
+    aiocb.aio_buf = malloc(BUFFER_SIZE + 1);       // aio_buff类型是 voilate void*类型 (Read的时候需要申请内存)
+    aiocb.aio_offset = 0;
+    aiocb.aio_nbytes = BUFFER_SIZE;
+
+    int ret = aio_read(&aiocb);   // 把异步IO任务取出从内核异步IO任务队列中
+    if (ret < 0) {
+        printf("call aio_aio_read failed\n");
+        return -1;
+    }
+
+    // 对于单个异步IO操作 使进程阻塞直至异步IO操作完成 采用如下方式
+    while (aio_error(&aiocb) == EINPROGRESS) {
+        printf("Processing ......\n");
+    }
+
+    // 获取异步读的返回值
+    ret = aio_return(&aiocb);
+    printf("aio_buff data %s\n", (char*)aiocb.aio_buf);
+    printf("AIO aio_read return %d\n", ret);
+    free((void*)aiocb.aio_buf);
+    close(fd);
+    return 0;
+}
+```
+## 3.2 aio_write
+```
+#include <stdio.h>
+#include <errno.h>
+#include <aio.h>
+#include <string.h>
+#include <fcntl.h>                     // open
+#include <unistd.h>                    // close
+
+int main() 
+{
+    char buffer[20] = {"hello world"};
+    struct aiocb aiocb;
+    bzero(&aiocb, sizeof(struct aiocb));
+
+    int fd = open("test.txt", O_WRONLY | O_APPEND);
+    if (fd < 0) {
+        printf("open file test.txt failed\n");
+        return -1;
+    }
+
+    // 填充 aiocb块
+    aiocb.aio_fildes = fd;
+    aiocb.aio_buf = buffer;
+    aiocb.aio_nbytes = sizeof(buffer);
+
+    int ret = aio_write(&aiocb);   // 把异步IO任务添加到内核异步IO任务队列中
+    if (ret < 0) {
+        printf("call aio_write failed\n");
+        return -1;
+    }
+
+    // 对于单个异步IO操作 使进程阻塞直至异步IO操作完成 采用如下方式
+    while (aio_error(&aiocb) == EINPROGRESS) {
+        printf("Processing ......\n");
+    }
+
+    // 获取异步写的返回值
+    ret = aio_return(&aiocb);
+    printf("AIO aio_write return %d\n", ret);
+    close(fd);
+    return 0;
+}
+```
+## 3.3 lio_listio
+```
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+#include <aio.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#define MAX_LISTNUM 2
+#define BUFFER_SIZE 1024
+int main()
+{
+    struct aiocb raiocb, waiocb;
+    struct aiocb* aioList[MAX_LISTNUM];
+    bzero(&raiocb, sizeof(struct aiocb));
+
+    int rfd = open("readfile.txt", O_RDONLY);
+    if (rfd < 0) {
+        printf("open file readfile.txt failed\n");
+        return -1;
+    }
+
+    // 填充 raiocb块
+    raiocb.aio_fildes = rfd;
+    raiocb.aio_buf = malloc(BUFFER_SIZE + 1);       // aio_buff类型是 voilate void*类型
+    raiocb.aio_offset = 0;
+    raiocb.aio_nbytes = BUFFER_SIZE;
+    raiocb.aio_lio_opcode = LIO_READ;
+
+    // 填充AIO 列表 aioList
+    aioList[0] = &raiocb;
+
+
+    int wfd = open("writefile.txt", O_WRONLY | O_APPEND);
+    if (wfd  < 0) {
+        printf("open file writefile.txt failed\n");
+        return -1;
+    }
+
+    // 填充 waiocb块
+    char buff[] = "hello beijing";
+    waiocb.aio_fildes = wfd;
+    waiocb.aio_buf = buff;
+    waiocb.aio_offset = 0;
+    waiocb.aio_nbytes = sizeof(buff);
+    waiocb.aio_lio_opcode = LIO_WRITE;
+
+    // 填充AIO 列表 aioList
+    aioList[1] = &waiocb;
+
+    lio_listio(LIO_WAIT, aioList, MAX_LISTNUM, NULL);
+
+#ifdef SIGLE_MONITOR   // 监视异步读写的返回结果
+    int ret = aio_return(&raiocb);
+    if (ret != -1) {
+        printf("call aio_read success returncode %d.\n", ret);
+    }
+    printf("readfile content: %s\n", (char*)raiocb.aio_buf);
+
+    ret = aio_return(&waiocb);
+    if (ret != -1) {
+        printf("call aio_write success returncode %d.\n", ret);
+    }
+#endif
+    printf("开始异步IO等待\n");
+    int ret = aio_suspend(aioList, MAX_LISTNUM, NULL);
+    printf("异步IO的所有操作结束返回 ret = %d\n",ret);
+
+    close(rfd);
+    close(wfd);
+    free((void*)raiocb.aio_buf);
+    return 0;
+}
+```
+## 3.4 aio_read结合回调函数
+```
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+#include <aio.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#define BUFFER_SIZE 1024
+
+void aio_deal_fuction(sigval_t sigval)
+{
+    struct aiocb* aioblock = (struct aiocb*)sigval.sival_ptr;
+    if (aio_error(aioblock) == 0) {
+        int ret = aio_return(aioblock);
+        if (ret > 0) {
+            printf("aio read val: %d\n", ret);
+        }
+    }
+}
+
+int main()
+{
+    struct aiocb raiocb;
+    bzero(&raiocb, sizeof(struct aiocb));
+
+    int rfd = open("readfile.txt", O_RDONLY);
+    if (rfd < 0) {
+        printf("open file readfile.txt failed\n");
+        return -1;
+    }
+
+    // 填充 raiocb块
+    raiocb.aio_fildes = rfd;
+    raiocb.aio_buf = malloc(BUFFER_SIZE + 1);       // aio_buff类型是 voilate void*类型
+    raiocb.aio_offset = 0;
+    raiocb.aio_nbytes = BUFFER_SIZE;
+    raiocb.aio_lio_opcode = LIO_READ;
+
+    raiocb.aio_sigevent.sigev_notify = SIGEV_THREAD;
+    raiocb.aio_sigevent.sigev_notify_function = aio_deal_fuction;
+    raiocb.aio_sigevent.sigev_value.sival_ptr = &raiocb;
+    raiocb.aio_sigevent.sigev_notify_attributes = NULL;
+
+    int ret = aio_read(&raiocb);
+    if (ret < 0) {
+        printf("call aio_aio_read failed\n");
+        return -1;
+    }
+
+    printf("start aio read\n");
+    sleep(1);
+    printf("finsh aio read\n");
+    free((void*)raiocb.aio_buf);
+    close(rfd);
+    return 0;
+}
+```
