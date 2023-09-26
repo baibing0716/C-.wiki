@@ -6,11 +6,14 @@ int add(int a, int b)
 {
     return a + b;
 }
+
+
 Lambda表达式:
 auto Lambda_add = [](int a, int b)
 {
     return a + b; 
 }
+
 函数对象类:
 struct divide
 {
@@ -20,15 +23,88 @@ struct divide
    }
 };
 
-上述的三种可调用对象虽然类型，但共享了同一种调用方式:
-int (int, int);
+函数对象的模板表达式
+template <typename T>
+struct divide
+{
+   T operator()(T denominator, T divisor)
+   {
+       return denominator/divisor;                 //分母 除数
+   }
+};
+
+模板函数
+template <typename T>
+T minus(T a, T b)
+{
+   return a - b;
+}
+
+类静态成员函数
+class Math 
+{
+public:
+    static int add(int i, int j)
+    {
+        return i + j;
+    }
+};
+类静态成员模板函数
+class Math 
+{
+public:
+    template<typename T>
+    static T add(T i, T j)
+    {
+        return i + j;
+    }
+};
+
+普通类成员函数------通常需要与bind一起结合使用
+class Math 
+{
+public:
+    int add(int i, int j)
+    {
+        return i + j;
+    }
+};
+
+int main()
+{
+   Math m;
+   function<int(int, int)> f = bind(&Math::add, &m, placeholders::_1, placeholders::_2);
+   int res = f(1, 2);
+}
+
+普通类成员模板函数------通常需要与bind一起结合使用
+class Math 
+{
+public:
+    template<typename T>
+    T add(T i, T j)
+    {
+        return i + j;
+    }
+};
+
+int main()
+{
+   Math m;
+   function<int(int, int)> f = bind(&Math::add<int>, &m, placeholders::_1, placeholders::_2);
+   int res = f(1, 2);
+}
 ```
 ## 1.2 std::function<>和std::bind()的作用
 ### 1.2.1 std::function<>的作用
 ```
-std::function<int (int, int)> first  = add;          //包装普通函数
-std::function<int (int, int)> second = Lambda_add;  //Lambda表达式
+std::function<int (int, int)> first  = add;          //包装普通函数 int res = first(1, 2);
+std::function<int (int, int)> second = Lambda_add;  //Lambda表达式  
 std::function<int (int, int)> third  = divide();    //对象类表达式 
+std::function<int (int, int)> third_2 = divide<int>();
+std::function<int (int, int)> forth  = minus<int>;  // 模板函数        int res = forth(1, 2);
+std::function<int (int, int)> fifth  = &Math::add;  // 类静态成员函数  int res = fifth(1, 2);
+std::function<int (int, int)> fifth_2 = &Math::add<int>;  // 类静态成员函数  int res = fifth(1, 2);
 ```
 std::function名称定义可调用对象包装器<br/>
 
