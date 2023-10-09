@@ -236,3 +236,68 @@ auto dash_fold = [](string a, int b) {
 string s1 = accumulate(std::next(v.begin()), v.end(), to_string(v[0]), dash_fold);        # 用首元素开始 顺序构造 1-2-3-4-5
 string s1 = accumulate(std::next(v.rbegin()), v.rend(), to_string(v.back()), dash_fold);  # 用尾元素开始 逆序构造 5-4-3-2-1
 ```
+## 9. sort函数
+```
+sort(首元素地址, 尾元素地址);                      // 首元素地址, 尾元素地址必填 比较函数按照前面的区间进行递增排序
+sort(首元素地址, 尾元素地址, 比较函数);           
+
+（1） 简单数组排序
+      int a[] = {9, 4, 2, 5, 6, -1};
+      sort(a, a + 6);                             // 排序区间 a[0]---a[5]
+
+（2） 简单数组降序排序
+      static bool compare(int a, int b) 
+      {
+          return a > b;                           // a > b 则 a放在前面
+      }
+      int a[] = {9, 4, 2, 5, 6, -1};
+      sort(a, a + 6, compare);                    // 排序区间 a[0]---a[5]
+
+（3） 对结构体数组排序按照特定字段排序
+      struct node {
+          int x;
+          int y;
+      } ssd[10];
+      static bool compare(node a, node b)
+      {
+          return a.x < b.x;                      // ssd结构体数组按照x升序排序
+      }
+      static bool compare1(node a, node b)
+      {
+          if (a.x != b.x) {
+              return a.x < b.x;                  // 先按照x升序                  
+          } else {
+              return a.y > b.y;                  // 再按照y降序
+          }
+      }
+      sort(ssd, ssd + 10, compare);              // 按照x升序排列
+      sort(ssd, ssd + 10, compare1);             // 先按照x升序排列，再按照y降序排列
+
+（4） 对容器进行排序（vector, string, dequeue）
+      vector<int> v = {9, 4, 2, 5, 6, -1};
+      sort(v.begin(), v.end());                  // 对容器v进行升序排列
+      static bool cmp(int a, int b)
+      {
+         return a > b;                           // < 升序 > 降序
+      }
+      sort(v.begin(), v.end(), cmp);             // 对容器v进行降序排列
+
+（5） 对二维的容器进行排序
+      vector<vector<int>> nums{{1, 95}, {3, 80}, {2, 92}, {1, 90}, {3, 91}, {2, 97}};
+      
+方式1：
+      sort(nums.begin(), nums.end());        // 只会对key进行升序 val是按照出现顺序排序
+方式2：
+      static bool cmp(vector<int>& a, vector<int>& b)
+      {
+          if (a[0] == b[0]) {
+             return a[1] > b[1];            // 再按val降序
+          } 
+          return a[0] < b[0];               // 先按key升序
+      }
+      sort(nums.begin(), nums.end(), cmp);
+方式3：
+     sort(nums.begin(), nums.end(), [](vector<int>&a, vector<int>& b) {
+          return a[0] == b[0] ? a[1] > b[1] : a[0] < b[0];                      
+     });
+```
