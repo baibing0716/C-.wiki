@@ -712,4 +712,8 @@ void myToUpper(char* c)
         }
     }
 }
+（3）对于单个字符转换
+char ch = 'c';
+toupper(ch);
+tolower(ch);
 ```
