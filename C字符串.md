@@ -685,3 +685,31 @@ int main()
 num = 2
 9 8 7 6 5 4 3 2 1
 ```
+## 八 字符串大小写转换
+```
+(1) algorithm的大小写转换
+
+transform(str.begin(), str.end(), str.begin(), ::tolower);              # 字符串转换为小写 正确写法【::tolower】
+
+transform(str.begin(), str.end(), str.begin(), ::toupper);
+
+(2) C语言char []自定义实现大小写转换----本质就是如此
+void myTolower(char* c)
+{
+    int len = strlen(c);
+    for (int i = 0; i < len; i++) {
+        if (c[i] >= 'A' && c[i] <= 'Z') {
+            c[i] = c[i] + ('a' - 'A');             // c[i] += 32; 转化为小写
+        }
+    }
+}
+void myToUpper(char* c)
+{
+    int len = strlen(c);
+    for (int i = 0; i < len; i++) {
+        if (c[i] >= 'A' && c[i] <= 'Z') {
+            c[i] = c[i] + ('A' - 'a');             // c[i] -= 32;  转化为大写
+        }
+    }
+}
+```
