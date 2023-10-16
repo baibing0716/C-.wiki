@@ -1,6 +1,6 @@
 # 智能指针weak_ptr
 ## 1. 智能指针weak_ptr的来源
-    weak_ptr是一种弱引用，指向shared_ptr所管理的对象;
+    weak_ptr是一种弱引用，指向shared_ptr所管理的对象;------------------解决了shared_ptr循环引用的问题
 
    为配合 shared_ptr 而引入的一种智能指针来协助 shared_ptr 工作, 它只可以从一个 shared_ptr 或另一个 weak_ptr 对象构造。
 
