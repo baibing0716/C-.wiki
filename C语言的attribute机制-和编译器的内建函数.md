@@ -148,3 +148,107 @@ visibility("visibility_type")
 
 zero_init
 ```
+# 二、编译器的内建函数
+## 2.1 内建函数介绍和用途
+```
+内建函数： 编译器内部实现的函数; 通常格式__builtin_
+
+内建函数用途： 
+          (1)处理变长参数列表 Args& ...arg
+
+          (2)处理程序异常 exception
+
+          (3) 程序编译优化、性能优化
+
+          (4) 查看函数运行过程中堆栈信息
+
+内建函数分类：
+          （1） 编译器内建函数
+
+           (2)  C标准库的内建函数
+```
+## 2.2 编译器常见的内建函数
+```
+(1) void* __builtin_return_address(LEVEL)                                            # 常用
+
+LEVEL    0       返回【当前函数】的返回地址
+
+         1       返回【当前函数的调用者】的返回地址
+
+         2       返回【当前函数的调用者的调用者】的返回地址
+
+(2) void* __builtin_frame_address(LEVEL)                                              # 常用
+
+LEVEL    0       查看【当前函数】的栈帧地址
+
+         1       查看【当前函数的调用者】的栈帧地址
+
+         2       查看【当前函数的调用者的调用者】的栈帧地址
+
+void test()
+{
+    int *p = __builtin_frame_address(0);
+    printf("current function test frame: %p\n", p);
+
+    p = __builtin_frame_address(1);
+    printf("father function main frame: %p\n", p);
+}
+
+int main()
+{
+    int *p = __builtin_frame_address(0);
+    printf("main frame: %p\n", p);
+    printf("------------------\n");
+    test();
+    return 0;
+}
+输出结果：
+main frame: 0x7ffe18caf260
+------------------
+current function test frame: 0x7ffe18caf240
+father function main frame: 0x7ffe18caf260
+
+(3) int __builtin_constant_p(exp, n)
+
+编译时判断n是否为常量， n若为常量，则函数返回1，否则返回0（编译优化）
+
+#define _dma_cache_sync(addr, sz, dir)
+do {
+     if (__builtin_constant_p(dir)) {
+         __inline_dma_cache_sync(addr, sz, dir);
+     } else {
+         __arc_dma_cache_sync(addr, sz, dir);
+     }
+}while (0);
+
+(4) T __builtin_expect(exp, c);                                                       # 常用          
+  
+函数有两个参数，返回值若是exp，就是告诉编译器参数exp的比c的值可能性更大；编译器根据提示信息，做分支预测代码优化
+
+int a = __builtin_expect(3, 10);
+printf("a likely %d\n", a);                       # 3
+
+int a = __builtin_expect(3, 100); 
+printf("a likely %d\n", a);                       # 3
+
+int a = __builtin_expect(3, 1000);
+printf("a likely %d\n", a);                       # 3
+---------------------------------------------------------------------
+// 通常用法如下：
+#pragma once
+
+#if defined(__GNUC__) && __GNUC__ >= 4
+#define LIKELY(x) (__builtin_expect((x), 1))
+#define UNLIKELY(x) (__builtin_expect((x), 0))
+#else
+#define LIKELY(x) (x)
+#define UNLIKELY(x) (x)
+#endif
+---------------------------------------------------------------------
+```
+## 2.3 C标准库提供的内建函数（不常用）
+```
+__builtin_memcpy
+__builtin_puts
+......
+```
