@@ -20,6 +20,11 @@
 为什么要有原子操作: 存在并发、对资源的竞争，所以要将3条汇编指令作为一个整体运行，这就需要原子操作
 
 原子操作解决哪些问题：解决了对资源并发、竟态问题
+
+原子操作的实现： 
+                   旧系统 以往的8086是通过lock锁总线的方式，避免所有的内存访问（锁总线）
+
+                   新系统 lock指令只是阻止其它CPU访问相关的内存空间（锁内存空间方式）
 ```
 ## 1.2 原子操作的数据结构
 ```
@@ -176,4 +181,23 @@ type __sync_lock_test_and_set(type *ptr, type val, ...);
 
 // 将*ptr = 0
 void __sync_lock_release(type* ptr, ...);
+```
+# 三、C++的原子操作
+```
+std::atomic<T>
+
+bool is_lock_free(): 是否支持无锁操作；                  // atomic_flag true/false
+
+void store(T desired, std::memory_order order);         // set val
+
+T load(std::memory_order order);                        // get
+
+exchange(std::atomic<T>* obj, T desired);               // 访问或修改包含的值，将包含的值替换并返回它前面的值，如果替换成功则返回原来的值
+
+bool compare_exchange_weak(T& expected, T val, memory_order success, memory_order failure);   // 比较交换 性能较好 通常用法需要 while循环 直至该函数返回true
+
+bool compare_exchange_strong(T& expected, T val, memory_order success, memory_order failure);
+
+其它函数
+fetch_add、fetch_sub等
 ```
