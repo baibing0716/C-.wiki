@@ -123,6 +123,15 @@ IN_MOVE：IN_MOVED_FROM | IN_MOVED_TO 事件的统称
        mask 见inotify常用的监控事件
 
 返回值： 成功 返回值为一个用于 唯一指代此 监控项 的fd         失败： < 0 添加此监控项失败; 可能原因: pathname 是否存在、是否有可读权限 || 系统的监控队列是否已满
+
+（3）int inotify_rm_watch(int fd, int wd);
+
+作用：针对fd所指的inotify 实例的 监控列表 删除 wd的监控项【从监听列表删除一个监听文件、目录】
+
+参数： fd 为inotify_init的返回值
+ 
+       wd 为inotify_add_watch的返回值
+返回值： 成功0 失败 -1
 ```
 ## 2.4 inotify示例
 ```
