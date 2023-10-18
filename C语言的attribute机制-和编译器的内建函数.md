@@ -246,9 +246,25 @@ printf("a likely %d\n", a);                       # 3
 #endif
 ---------------------------------------------------------------------
 ```
-## 2.3 C标准库提供的内建函数（不常用）
+## 2.3 glibc标准库提供的内建函数（不常用）
 ```
-__builtin_memcpy
-__builtin_puts
-......
+__builtin_clz(x)               # 计算x【前导】0的个数; x = 0时结果未定义
+
+__builtin_ctz(x)               # 计算x【末尾】0的个数; x = 0时结果未定义
+
+__builtin_ffs(x)               # 返回x中最后一个1的位从后向前的第几位 示例： __builtin_ffs(0x789) = 1;  __builtin_ffs(0x78c) = 3;
+
+__builtin_popcount(x)          # x中1的总个数
+
+__builtin_parity(x)            # x中1的总个数是奇数还是偶数
+
+__builtin_nearbyint(x)         # x经过四舍五入的结果
+
+__builtin_floor(x)             # 向下取整
+
+__builtin_ceil(x)              # 向下取整
+
+__builtin_trunc(x)             # 直接去掉x的小数部分，返回x的整数部分
+
+__builtin_sqrt(x)              # 对x开平方，返回结果
 ```
