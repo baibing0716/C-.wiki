@@ -74,6 +74,31 @@ cout << str << endl;         # 假定标准输入的字符串为 aa,bb,cc
 getline(cin, str, ',');
 cout << str << endl;         # 输出的结果为aa
 ```
+## 1.4 C语言对于目录流的定义
+```
+struct dirent
+{
+   long d_ino;                  // 索引节点号 inode number 
+   off_t d_off;                 // 在目录文件中的偏移
+   unsigned char d_type;        // 文件类型
+   char d_name [NAME_MAX+1];    // 文件名，最长255字符 
+   unsigned short d_reclen;     // 文件名长
+};
+
+struct __dirstream
+{
+    void*   __fd;                     // 目录的fd指针
+    char*   __data;                   // 目录块数据
+    int     __entry_data;             // 对应于`__data'条目编号
+    char*   __ptr;                    // 当前块的进入指针
+    int     __entry_ptr;              // 对应于`__ptr'条目编号
+    size_t  __allocation;             // 当前块的分配内存空间
+    size_t  __size;                   // 有效内存
+    __libc_lock_define (, __lock)     // 当前结构的互斥锁
+};
+
+typedef struct __dirstream DIR;
+```
 # 二、文件流对象操作
 ## 2.1 C++中IO流、文件流、字符串流之间的关系
 ![](https://img-blog.csdnimg.cn/20200205123355748.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L2NwcF9sZWFybmVy,size_16,color_FFFFFF,t_70)
