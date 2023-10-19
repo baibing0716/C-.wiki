@@ -37,6 +37,7 @@ long sysconf(int name);
 
 ```
 # 二、 Linux系统中系统调用(宏改变)
+## 2.1 Libc的malloc、free、memset的实现
 ```
 // (1) 通过宏重新改写libc库的提供malloc、free、memset 
 -----------------------------------------------
@@ -154,4 +155,55 @@ static inline int __sys_munmap(void *addr, size_t length)
 	);								\
 	eax;								\
 })
+```
+## 2.2 类比Linux提供的系统调用
+```
+(1) 查看系统调用shell CMD 
+ 
+    man 2 syscall
+
+(2) 查看具体系统调用
+
+    cat /usr/include/sys/syscall.h
+ 
+    cat /usr/include/bits/syscall.h
+
+    cat /usr/include/asm/unistd.h
+
+(3) 所有的系统调用格式如下：
+// syscall.h文件中
+#ifdef __NR_bind
+# define SYS_bind __NR_bind
+#endif
+
+......
+
+#ifdef __NR_chmod
+# define SYS_chmod __NR_chmod
+#endif
+
+
+// unistd.h文件中定义了不同平台对于每个系统调用的接口的编号
+#define __NR_bind 49
+......
+#define __NR_chmod 90
+
+(4) 编程如何使用？
+syscall(SYS_bind, sockfd, addr, addrlen);           # 使用方式 SYS_bind  bind函数本身的参数
+syscall(SYS_chmod, pathname, mode);                 # 使用方式 SYS_chmod chmod函数本身的参数
+
+示例： 向线程组tgid中线程ID为tid发送信号
+#define _GNU_SOURCE
+#include <unistd.h>
+#include <sys/syscall.h>
+#include <sys/types.h>
+#include <signal.h>
+
+int main(int argc, char *argv[])
+{
+   pid_t tid;
+
+   tid = syscall(SYS_gettid);
+   syscall(SYS_tgkill, getpid(), tid, SIGHUP);         # getpid()获取线程组的ID   
+}
 ```
