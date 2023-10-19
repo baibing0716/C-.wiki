@@ -207,6 +207,8 @@ char* delspace(char* srcStr)
 }
 int main()
 {
+    // 此时char* 所表示的指针变量指向的区域为只读（因为srcStr原本指向字符串常量，所以srcStr指向的内存区域为只读的）
+    // 但char[]所对应的内存区域总是可写的
     char* srcStr = "   how   are you     ";      // char srcStr[] = "   how   are you     ";则不会报错
     puts(delspace(srcStr));                      // 段错误 因为上一句 srcStr为指针而非数组 
     puts(srcStr);
