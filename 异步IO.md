@@ -24,11 +24,13 @@ IO分为两大类： 网络IO、文件IO
 4) 文件IO模型：
               缓冲区IO（Buffer）： 通用的read、fread等都是以缓冲区的形式
               
-              直接IO（Direct）
+              直接IO（Direct）： 
 
               内存映射（Memory-Mapped） mmap
 
               零拷贝(Zero-Copy) sendfile等
+
+5）Linux Native AIO所支持只能时文件IO模型中的直接IO；
 ```
 # 二、 异步IO模型
 ## 2.1 异步IO概念
