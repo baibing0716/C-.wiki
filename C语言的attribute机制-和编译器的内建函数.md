@@ -13,7 +13,7 @@ GNU C的编译器优化的机制，作用如下：（1）设置函数属性    �
 ```
 ## 1.2 attribute所支持的函数属性
 ```
-norturn
+norturn                    该属性通知编译器该函数从不返回值（解决问题：调试时不能晕倒返回值就退出来，该属性可以避免出现错误信息
 
 noinline
 
@@ -23,13 +23,13 @@ pure
 
 const
 
-constructor                 main函数之前执行构造函数    
+constructor                 使得该函数在main函数之前执行构造函数    
 
-destructor                  main函数之后执行析构函数
+destructor                  使得该函数在main函数之后执行析构函数
 
 sentinel
 
-format
+format                      使得修饰的函数加上类似printf、scanf的特征              
 
 format_arg
 
@@ -57,7 +57,7 @@ nothrow                    不抛出C++异常
 
 
 举例：
-static void __attribute__((constructor)) __reg_moudle(void) 
+static void __attribute__((constructor)) __reg_moudle(void)      // 返回值 + __attribute__((constructor)) + 函数名
 {
     printf("__reg_moudle called\n");
 }
@@ -81,9 +81,9 @@ __unreg_moudle called
 
 ## 1.3 类型属性
 ```
-aligned         
+aligned         对齐设定n        类型 + __attribute__(__aligned__(n)) + 变量
 
-packed
+packed          1字节对齐        类型 + __attribute__((packed))
 
 bitland
 
