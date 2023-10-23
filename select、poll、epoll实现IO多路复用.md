@@ -2,6 +2,8 @@
 ## 1.1 IO多路复用的概念
 ```
 IO多路复用： 一个线程检测多个IO的读写操作
+
+网络IO阻塞发生的位置： （1）recv期间 内核等待数据的到来  （2）等待从内核态到用户态的数据拷贝
 ```
 ## 1.2 IO读写、阻塞IO、非阻塞IO、同步、异步
 ```
@@ -42,6 +44,7 @@ write(): 把用户缓冲区的数据 copy  内核缓存区
       解决的手段：信号、事件通知、回调函数
 ```
 <hr/>
+
 ## 1.3 网络演变历程
 ```
 网络IO演变过程                               网络模型演变过程
@@ -74,28 +77,36 @@ recv(cltfd, buff, 256, 0);                                                    # 
 ### 1.4.2 同步阻塞IO的优缺点
 ```
 优点：
-     开发简单，因为accpet、recv函数都是阻塞，为服务多个clt请求，新的连接创建一个线程去处理即可
-     阻塞的时候，仅仅只是线程挂起，并不消耗CPU资源
+     （1）可以实现客户端、服务端通信
+       
+     （2）开发简单，因为accpet、recv函数都是阻塞，为服务多个clt请求，新的连接创建一个线程去处理即可阻塞的时候，仅仅只是线程挂起，并不消耗CPU资源
 缺点：
-     每新到一个IO请求, 都需要pthread_create一个线程，高并发下系统开销大，多线程之间context切换频繁
-     创建线程太多，内存消耗大
+     （1）支持并发的client连接数比较少，因为系统内存资源有限，一个线程占4K（内存大小8G、16G等）
+
+     （2）每新到一个IO请求, 都需要pthread_create一个线程， 创建线程太多，内存消耗大，高并发下系统开销大，多线程之间context切换频繁    
 思考：
-     如何解决同步阻塞的缺点？将accept、recv函数变成非阻塞的方式，非阻塞的方式解决了每到一个新IO请求时需要pthread_create的问题
+     如何解决同步阻塞的缺点？将send、recv函数变成非阻塞的方式，非阻塞的方式解决了每到一个新IO请求时需要pthread_create的问题
 ```
 ## 1.5 同步非阻塞的IO
 ### 1.5.1 同步非阻塞IO框架
 ```
-int listenfd = socket(AF_INET, SOCK_STREAM, 0);
+int listenfd = socket(AF_INET, SOCK_STREAM, 0);                                    # (2) int listenfd = socket(AF_INET, SOCK_NONBLOCK, 0);  不常用 不灵活
 
-bind(listenfd, (struct sockaddr*)&myAddr, sizeof(myAddr));
+bind(listenfd, (struct sockaddr*)&myAddr, sizeof(myAddr));                         
 
 listen(listenfd, 5);
 
-ioctl(listenfd, FIONBIO, 1);                                                       # 设置server端的listenfd为非阻塞IO
+ioctl(listenfd, FIONBIO, 1);                                                       # (1) 设置server端的listenfd为非阻塞IO
 
 int cltfd = accept(listenfd, (struct sockaddr*)&cltAddr, &cltaAddrLen);
 
 ioctl(cltfd, FIONBIO, 1);                                                          # 设置新连接的cilent端的cltfd为非阻塞IO
+
+#ifdef SOCKIO_NONBLOCK                                                             # (3) 设置server端的listenfd为非阻塞IO
+    int blockflag = fcntl(sockfd, F_GETFL, 0);
+    blockflag |= O_NONBLOCK;
+    fcntl(sockfd, F_SETFL, blockflag);
+#endif
 
 while (1) {
     for (fd : fdset) {                                     
@@ -106,19 +117,24 @@ while (1) {
 ### 1.5.2 同步非阻塞的优缺点
 ```
 优点：
-     非阻塞 accept、recv均不阻塞，用户立即返回
-     规避了同步阻塞模式需要创建多线程去处理多个IO请求
+     非阻塞 send、recv均不阻塞，发生在第一个间断内核发送recvfrom立即返回（EWOULDBLOCK）
+
+     规避了同步阻塞模式解决了需要创建多线程去处理多个IO请求，只需要一个线程就可以管理多个client连接
+
 缺点：
      假定现有10K个客户端连接，但实际发送data的客户端仅仅只有1个, 为了get 1个客户端send data，但user需要循环向内核发生10K个recv的系统调用，其中9999次请求无效，浪费CPU资源（客户端连接数多，活跃客户端【实际发送请求】数比较少）
-     需要9999次空跑，需要9999次从用户态切换到内核态
+     需要9999次空跑，需要9999次从用户态切换到内核态； （主动询问内核--->通过系统调用）
 
 思考：
-     如何解决客户端连接数多，活跃客户端【实际发送请求】数比较少? 内核提供接口：把10K的客户端cltfd连接传入内核, 在内核中遍历, 若没有data则一直陷入阻塞, 一旦有数据此接口解除该fd阻塞并将该fd对应的所有数据都返回, 遍历的过程交给内核去做; 
+     如何解决客户端连接数多，活跃客户端【实际发送请求】数比较少? 
+
+     内核提供接口：把10K的客户端cltfd连接传入内核, 在内核中遍历, 若没有data则一直陷入阻塞, 一旦有数据此接口解除该fd阻塞并将该fd对应的所有数据都返回, 遍历的过程交给内核去做; 
+
      解决问题：同步非阻塞的==空跑问题==、==多次user kernel切换==
 ```
 ## 1.6 IO多路复用实现原理
 ```
-IO多路复用 建立在内核提供的多路分离的接口基础上，使用接口函数可以避免同步非阻塞IO模型中轮询等待问题，即一次性将N个client端的socket连接传入内核然后阻塞，交由内核去等待轮询，当某一个或若干个socket连接有事件发生时，解除阻塞并返回事件列表; 【用户进程】只需要循环遍历【处理有事件发生的socket连接】。可避免空跑、多次的user kernel切换。
+IO多路复用 建立在内核提供的多路分离的接口基础上，使用接口函数可以避免同步非阻塞IO模型中轮询等待问题，即一次性将N个client端的socket连接传入内核然后阻塞，交由内核去等待轮询，当某一个或若干个socket连接有事件发生时，解除阻塞并返回事件列表; 【用户进程】只需要循环遍历【处理有事件发生的socket连接】。可避免空跑、多次的user kernel切换。（user被动等通知----->内核发送通知）
 
 IO多路复用实现的方式： 
     （1）select
@@ -245,10 +261,19 @@ while (1) {
 }
 ```
 # 三、poll的机制
+## 3.1 poll的数据结构和API
 ```
 poll底层数据结构是链表，因此没有maxfd的限制
 
-int poll ()
+#include<poll.h>
+
+int poll(struct pollfd *fds, nfds_t nfds, int timeout);                     # 参数1 2 理解成一个动态数组 参数3 类型位int -1 永久阻塞 0 立即返回
+
+struct pollfd {
+    int   fd;         
+    short events;     // 请求事件
+    short revents;    // 就绪事件
+};
 ```
 # 四、epoll的机制
 ## 4.1 epoll的ET（edge trigger）和LT（level trigger）
@@ -266,13 +291,13 @@ LT模式：水平触发机制【一个事件只要有就会一直触发. 不仅�
 
 ET模式：边缘触发机制【只有一个事件从无到有才会触发. 只支持非阻塞fd, 高速工作模式】  换言之：只要有数据到来就会触发，不管缓冲区中是否有数据;
 
-ev.events = EPOLLIN;                          // 读 LT模式
+ev.events = EPOLLIN;                          // 读 LT模式（默认）
 
 ev.events = EPOLLIN | EPOLLET;                // 读 ET模式
 ```
 ## 4.2 epoll中涉及的数据结构
 ```
-typedef union epoll_data {
+typedef union epoll_data {                    // epoll_data_t是一个联合体 
    void        *ptr;
    int          fd;
    uint32_t     u32;
@@ -322,5 +347,20 @@ EPOLLIN:  关联的fd是用于读     通常迎宾者【serverfd是监测角色�
 
 EPOLLOUT: 关联的fd是用于写     如果服务端需要回写给cltfd，则需要设置
 
+----------------------------------------------------------------------------------------------------------------------------------------------------
+/*
+   作用： 等待epfd对象实例上引用的事件，指定一次最多返回多少事件（maxevents）， timeout同poll一致
 
+   参数： epfd epoll_create创建对象实例
+
+          events 事件列表
+
+          maxevents 事件列表中事件个数最大值
+      
+          timeout 超时时间
+  返回值： 成功 nready (nready < maxevents)即就绪的fd数量
+           0   在指定timeout没有fd准备好
+           -1  失败
+*/
+int epoll_wait(int epfd, struct epoll_event* events, int maxevents, int timeout);
 ```
