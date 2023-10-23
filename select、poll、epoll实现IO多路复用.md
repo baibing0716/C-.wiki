@@ -398,7 +398,26 @@ socket的IO读写的状态：
 
 LT模式：水平触发机制【一个事件只要有就会一直触发. 不仅支持阻塞fd也支持非阻塞fd】    换言之：缓冲区中只要有数据就会触发;
 
-ET模式：边缘触发机制【只有一个事件从无到有才会触发. 只支持非阻塞fd, 高速工作模式】  换言之：只要有数据到来就会触发，不管缓冲区中是否有数据;
+ET模式：边缘触发机制【只有一个事件从无到有才会触发. 只支持非阻塞fd, 高速工作模式】  换言之：只有新数据到来就会触发，不管缓冲区中是否有数据;
+
+LT模式的应用场景： buffer一次可以读完 就用LT模式（传输的包小）
+
+ET模式的应用场景： buffer一次读不完  采用ET模式（传输的包大 循环读、减少了epoll的系统调用）
+
+ET模式写法：(所有fd必须是非阻塞的)
+
+        while (clientfd < 0)  {
+            clientfd = accept(sockfd, (struct sockaddr*)&clientaddr, &clientlen);
+        }
+
+        while (ret > 0) {
+            ret = recv(clientfd, buff, len, 0);
+        }
+
+LT模式写法：
+
+       clientfd = accept(sockfd, (struct sockaddr*)&clientaddr, &clientlen);
+       ret = recv(clientfd, buff, len, 0);
 
 ev.events = EPOLLIN;                          // 读 LT模式（默认）
 
@@ -506,6 +525,11 @@ while (1) {  // mainloop
 			
 		} else if (events[i].events & EPOLLIN) {
 			char buffer[1024] = {0};
+                        /*
+                        short len = 0;
+                        recv(connfd, buffer, 2, 0);          // 假定包头的长度定义占2个字节
+                        len = ntohs(len);                    // 知道包的长度后 下次读取直接读取包长度即可
+                        */
 			int n = recv(connfd, buffer, 1024, 0);
 			if (n > 0) {
 				//printf("recv : %s\n", buffer);
