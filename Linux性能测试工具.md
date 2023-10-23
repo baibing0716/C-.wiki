@@ -1,5 +1,85 @@
 # 一、文件IO性能测试---指标IOPS（Input/Output per second）
 ## 1.1 Linux自带的工具dd
+```
+dd工具：通过复制同一个文件（相同的数据量）所需的时间长短粗略评估磁盘IO性能
+```
+## 1.2 参数说明
+```
+bs=BYTES             字节读写一次最多字节（默认值：512）,覆盖ibs和obs
+
+cbs=BYTES            BYTES一次转换字节
+
+conv=CONVS           CONVS根据逗号分隔的符号列表转换文件
+
+count=N              N只复制N个输入块
+
+ibs=BYTES            一次最多读取字节（默认值：512）（单次输入字节数）
+
+if=FILE              从FILE读取而不是从stdin读取的FILE(输入)
+
+iflag=FLAGS          按照逗号分隔的符号列表读取的标志（输入分隔符）
+
+obs=BYTES            BYTES一次写入BYTES字节（默认值：512）
+
+of=FILE              FILE写入FILE而不是stdout
+
+oflag=FLAGS          标志按照逗号分隔的符号列表写入
+
+seek=N               N跳过输出开始时的N个obs大小的块
+
+skip=N               N跳过输入开始时N个ibs大小的块
+
+status=Level         级别要打印到stderr的信息级别； (1)“none”隐藏除错误消息外的所有内容 (2)'noxfer'抑制最终传输统计信息 (3) “progress”显示定期传输统计信息
+```
+<hr/>
+
+```
+格式转换说明：
+  block     pad newline-terminated records with spaces to cbs-size
+  unblock   replace trailing spaces in cbs-size records with newline
+  lcase     change upper case to lower case
+  ucase     change lower case to upper case
+  sparse    try to seek rather than write the output for NUL input blocks
+  swab      swap every pair of input bytes
+  sync      pad every input block with NULs to ibs-size; when used
+            with block or unblock, pad with spaces rather than NULs
+  excl      fail if the output file already exists
+  nocreat   do not create the output file
+  notrunc   do not truncate the output file
+  noerror   continue after read errors
+  fdatasync  physically write output file data before finishing
+  fsync     likewise, but also write metadata
+```
+<hr/>
+
+```
+FlAG设定的值：
+
+  append    append mode (makes sense only for output; conv=notrunc suggested)
+  direct    use direct I/O for data
+  directory  fail unless a directory
+  dsync     use synchronized I/O for data
+  sync      likewise, but also for metadata
+  fullblock  accumulate full blocks of input (iflag only)
+  nonblock  use non-blocking I/O
+  noatime   do not update access time
+  nocache   Request to drop cache.  See also oflag=sync
+  noctty    do not assign controlling terminal from file
+  nofollow  do not follow symlinks
+  count_bytes  treat 'count=N' as a byte count (iflag only)
+  skip_bytes  treat 'skip=N' as a byte count (iflag only)
+  seek_bytes  treat 'seek=N' as a byte count (oflag only)
+```
+### 1.1.3 使用实例
+```
+dd if=/dev/zero of=dd1.dat conv=fsync oflag=direct bs=1K count=100K
+
+dd if=/dev/zero of=dd1.dat conv=fsync oflag=direct bs=8K count=100K
+
+dd if=/dev/zero of=dd1.dat conv=fsync oflag=direct bs=1M count=10K
+
+dd if=/dev/zero of=dd1.dat conv=fsync oflag=direct bs=8M count=2K
+```
 ## 1.2 fio工具（必须掌握）
 ### 1.2.1 fio工具的作用
 ```
