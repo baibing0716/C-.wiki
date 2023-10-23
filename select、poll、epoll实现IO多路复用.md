@@ -438,6 +438,7 @@ int epoll_create(int size);                                                  // 
 
                  EPOLL_CTL_DEL(删) 在epfd引用的poll对象实例删除目标文件描述符fd(第三个参数), event(参数4)此时已经被忽略，可以设置NULL，参数4没有了意义
 
+           fd：  fd和event是key-value的组合
            event->events成员见下面详解
 
      返回值： 成功 0 失败 -1
@@ -462,7 +463,7 @@ EPOLLOUT: 关联的fd是用于写     如果服务端需要回写给cltfd，则�
 
    参数： epfd epoll_create创建对象实例
 
-          events 事件列表
+          events 事件列表                        # 参数2 3相对于一个数组
 
           maxevents 事件列表中事件个数最大值
       
@@ -487,9 +488,8 @@ struct epoll_event events[1024] = {0};
 
 while (1) {  // mainloop
 
-	int nready = epoll_wait(epfd, events, 1024, -1); //-1, 0, 
+	int nready = epoll_wait(epfd, events, 1024, -1); 
 	if (nready < 0) continue;
-
 	int i = 0;
 	for (i = 0;i < nready;i ++) {
 		int connfd = events[i].data.fd;
