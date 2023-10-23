@@ -319,6 +319,44 @@ struct pollfd {
     short revents;    // 就绪事件
 };
 ```
+## 3.2 poll实例
+```
+struct pollfd fds[POLL_SIZE] = {0};
+fds[sockfd].fd = sockfd;
+fds[sockfd].events = POLLIN;
+
+int maxfd = sockfd;
+int clientfd = 0;
+
+while (1) {
+	int nready = poll(fds, maxfd+1, -1);
+	if (fds[sockfd].revents & POLLIN) {
+		clientfd = accept(sockfd, (struct sockaddr*)&clientaddr, &len);
+		printf("accept: %d\n", clientfd);
+		fds[clientfd].fd = clientfd;
+		fds[clientfd].events = POLLIN;
+		if (clientfd > maxfd) maxfd = clientfd;
+		if (-- nready == 0) continue;
+		
+	}	
+	// 处理客户端IO
+	for (int i = 0;i <= maxfd;i ++) {
+		if (fds[i].revents & POLLIN) {
+			char buffer[BUFFER_LENGTH] = {0};
+			int ret = recv(clientfd, buffer, BUFFER_LENGTH, 0);
+			if (ret == 0) {
+				fds[clientfd].fd = -1;
+				fds[clientfd].events = 0;
+				
+				close(clientfd);
+				break; 
+			}
+			printf("ret: %d, buffer: %s\n", ret, buffer);			
+			send(clientfd, buffer, ret, 0);
+		}
+	}
+}
+```
 # 四、epoll的机制
 ## 4.1 epoll的ET（edge trigger）和LT（level trigger）
 ```
