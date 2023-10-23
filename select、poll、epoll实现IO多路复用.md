@@ -510,7 +510,7 @@ while (1) {  // mainloop
 			if (n > 0) {
 				//printf("recv : %s\n", buffer);
 				send(connfd, buffer, n, 0);
-			} else if (n == 0) {
+			} else if (n == 0) {                         // n == 0 客户端断开  n < 0 recv失败
 				//printf("close\n");
 				epoll_ctl(epfd, EPOLL_CTL_DEL, connfd, NULL);			
 				close(connfd);			
