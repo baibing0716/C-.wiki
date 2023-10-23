@@ -141,6 +141,50 @@ IO多路复用实现的方式：
     （2）poll
     （3）epoll
 ```
+## 1.7 涉及的一些常用API
+```
+#include <sys/socket.h>
+/*
+  作用：通过client的sockaddr和addrlen获取是谁在连服务端
+  参数：listenfd   socket函数返回的
+        cltaddr    客户端地址（如果客户端调用则为serveraddr）
+        cltaddrlen 客户端地址长度（如果客户端调用则为serveraddrlen）      
+  返回值： 成功0 失败-1
+*/
+int getpeername(int listenfd, (struct sockaddr*)cltaddr, int* cltaddrlen);
+
+#include<unistd.h>
+/*
+  作用：获取当前计算机名称（字符串）
+  参数：hostname 主机名出参
+        size     字符串长度
+  返回值： 成功0 失败-1
+*/
+int gethostname(char* hostname, size_t size);                            # 对等函数 int sethostname(const char* hostname, size_t size);  hostname为出参
+
+-----------------------------------------------------------------------------------------------------------
+#include <arpa/inet.h>
+
+typedef uint32_t in_addr_t;
+struct in_addr {
+    in_addr_t s_addr;
+};
+
+in_addr_t inet_addr(const char* strptr);                                 # 返回in_addr_t类型 输入字符串(serveraddr.sin_addr.s_addr = inet_addr("192.168.1.1"))
+
+####################
+int   inet_aton(const char* cp, struct in_addr* inp);                    # 入参字符串类型 出参in_addr_t类型 (1)
+
+char* inet_ntoa(struct in_addr in);                                      # 返回字符串格式 入参in_addr_t类型 (I)
+####################
+
+####################
+const char* inet_ntop(int af, const void *src, char *buffer, socklen_t bufflen); # af表示协议族 一般为AF_INET  src一般为in_addr_t类型 buffer不能为NULL
+
+      int   inet_pton(int af, const char *src, void *buffer);                    # af同上 src一般为192.168.1.1 出参为buffer一般为in_addr_t类型
+####################
+-----------------------------------------------------------------------------------------------------------
+```
 # 二、select-----跨平台
 ## 2.1 select函数的介绍
 ```
