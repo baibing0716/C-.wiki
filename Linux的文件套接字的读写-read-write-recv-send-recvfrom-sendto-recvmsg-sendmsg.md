@@ -54,7 +54,7 @@ read 读取的返回值的字节数 < 预读取的nbytes原因：
              write返回值 = 0 表示 已经没有任何内容了可以写入
 ```
 # 二、recvmsg、sendmsg通用UDP、TCP读写函数
-
+## 2.1 recvmsg、sendmsg的相关数据结构和API
 ```
 头文件：
 #include <sys/socket.h>
@@ -123,7 +123,14 @@ MSG_OOB：本标志绝不为 TCP 带外数据返回。它用于其他协议族�
 
 MSG_NOTIFICATION：本标志由 SCTP 接收者返回，指示读入的消息是一个事先通知，而不是数据消息。
 ```
+## 2.2 涉及的分散读、聚集写
+```
+#include <sys/uio.h>
 
+ssize_t readv(int fd, const struct iovec *iov, int iovcnt);            // 读的时候 分别填充 iov[i].iov_base 和 iov[i].len
+
+ssize_t writev(int fd, const struct iovec *iov, int iovcnt);
+```
 # 三、TCP协议套接字的读写 recv/send
 ```
 头文件：
