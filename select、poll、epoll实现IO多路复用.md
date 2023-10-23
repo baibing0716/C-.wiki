@@ -291,17 +291,44 @@ Bind(listenfd, (struct sockaddr*)&svraddr, sizeof(svraddr));
 Listen(listenfd, BACK_LOG);
 
 ----------------------------------------------------------------
-fd_set readfd, writefd, exceptfd;
-FD_ZERO(&readfd);
-FD_ZERO(&writefd);    # 通常不需要                           
-FD_ZERO(&exceptfd);   # 通常不需要                            
+fd_set rfds, rset;
+FD_ZERO(&rfds);
+FD_SET(sockfd, &rfds);
 
-FD_SET(listenfd, &readfd);                        # 把server端socketfd即listenfd加入readfd集合中(从内核缓冲区读取数据)
-maxfd = listenfd;                                 # (1) 记录最大maxfd == listenfd
+int maxfd = sockfd;
+int clientfd = 0;
 
-while (1) {
-    fd_set r, w, e;                               # (2) 每次调用之前需要重新设定参数,为了重复利用readfd, writefd, exceptfd,将其
-    
+while (1) {  // master
+
+	rset = rfds;
+	
+	int nready = select(maxfd+1, &rset, NULL, NULL, NULL);
+
+	if (FD_ISSET(sockfd, &rset)) { //
+
+		clientfd = accept(sockfd, (struct sockaddr*)&clientaddr, &len);
+		printf("accept: %d\n", clientfd);
+
+		FD_SET(clientfd, &rfds);
+		if (clientfd > maxfd) maxfd = clientfd;
+
+		if (-- nready == 0) continue;
+	}
+
+	int i = 0;
+	for (i = sockfd+1; i <= maxfd;i ++) {
+		if (FD_ISSET(i, &rset)) {
+
+			char buffer[BUFFER_LENGTH] = {0};
+			int ret = recv(clientfd, buffer, BUFFER_LENGTH, 0);
+			if (ret == 0) {
+				close(clientfd);
+				break; 
+			}
+			printf("ret: %d, buffer: %s\n", ret, buffer);
+			send(clientfd, buffer, ret, 0);	
+		}
+	}	
 }
 ```
 # 三、poll的机制
@@ -445,4 +472,51 @@ EPOLLOUT: 关联的fd是用于写     如果服务端需要回写给cltfd，则�
            -1  失败
 */
 int epoll_wait(int epfd, struct epoll_event* events, int maxevents, int timeout);
+```
+## 4.4 epoll实例
+```
+int epfd = epoll_create(1);//1000  //list
+
+struct epoll_event ev;
+ev.events = EPOLLIN;
+ev.data.fd = sockfd;
+
+epoll_ctl(epfd, EPOLL_CTL_ADD, sockfd, &ev); //
+
+struct epoll_event events[1024] = {0};
+
+while (1) {  // mainloop
+
+	int nready = epoll_wait(epfd, events, 1024, -1); //-1, 0, 
+	if (nready < 0) continue;
+
+	int i = 0;
+	for (i = 0;i < nready;i ++) {
+		int connfd = events[i].data.fd;
+		if (sockfd == connfd) { // accept			
+			int clientfd = accept(sockfd, (struct sockaddr*)&clientaddr, &len);
+			if (clientfd <= 0) {
+				continue;
+			}
+			//printf(" clientfd: %d\n", clientfd);
+			
+			ev.events = EPOLLIN | EPOLLET;
+			ev.data.fd = clientfd;
+			epoll_ctl(epfd, EPOLL_CTL_ADD, clientfd, &ev);
+			
+		} else if (events[i].events & EPOLLIN) {
+			char buffer[1024] = {0};
+			int n = recv(connfd, buffer, 1024, 0);
+			if (n > 0) {
+				//printf("recv : %s\n", buffer);
+				send(connfd, buffer, n, 0);
+			} else if (n == 0) {
+				//printf("close\n");
+				epoll_ctl(epfd, EPOLL_CTL_DEL, connfd, NULL);			
+				close(connfd);			
+			}			
+		}		
+	}
+}
+
 ```
