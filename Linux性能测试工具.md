@@ -124,7 +124,63 @@ fio --name=test1 --filename=/dev/sda1 --randrepeat=1 --direct=1 --iodepth=1 --io
 fio --name=test1 --filename=/dev/sda1 --randrepeat=1 --direct=1 --iodepth=1 --ioengine=psync --bs=4k --size=2G --numjobs=10 --rw=rw --rwmixread=75 --runtime=100 
 ```
 ## 1.3 Linux操作系统之文件系统IO性能测试iozone
+```
+iozone工具主要作用： 测试OS的filesystem的测试工具------>（文件系统）
+
+测试范围： write , Repeated-write, Read, Repeated-Read, Random Read, Random Write, Random Mix, Backwards Read, Record Rewrite, Strided Read, Fwrite, Frewrite, Fread, Freread, Mmap, Async I/O;
+```
 # 二、网络性能测试
-## 1.1 网络IO性能测试-------环回网络IO性能测试
-## 1.2 网络性能带宽、时延、数据包丢失iperf工具（必须掌握）
-## 1.3 网络性能带宽、时延、数据包丢失netperf工具
+## 2.1 网络IO性能测试-------环回网络IO性能测试
+## 2.2 网络性能带宽、时延、数据包丢失iperf工具（必须掌握）
+### 2.2.1 iperf工具功能
+```
+网络性能： (1) 带宽  (2) 延迟抖动  （3）数据包丢失情况     [针对TCP、UDP协议]
+
+iperf就是网络性能测试工具
+```
+### 2.2.2 iperf参数说明
+```
+--------------------------------------------必须参数-------------------------------------------------------
+-s    以server模式启动                                       iperf -s
+
+-c    以client模式启动                                       iperf -c 222.32.11.23
+
+--------------------------------------------通用参数-------------------------------------------------------
+-f    以[k|m|K|M]显示报告(Kbits|Mbits|KBytes|MBytes)         iperf -c 222.32.11.23 -f K       -f 指定显示单位
+
+-i    以秒为单位间隔显示报告                                  iperf -c 222.32.11.23 -i 2       -i 指定刷新时间间隔
+
+-l    设定缓存区大小（单位KB）                                iperf -c 222.32.11.23 -l 16      -l 指定缓冲区大小                               
+
+-o    设定报告和错误信息输出的文件                            iperf -c 222.32.11.23 -o D:\iperflog.txt -o 指定输出文件位置
+
+-p    指定server、client的端口                               iperf -s p 9999 -c 222.32.11.23 -p 9999 
+
+-u    设定使用协议为UDP协议
+
+-w    指定TCP协议的窗口大小
+
+-M    指定TCP协议的最大MTU值   
+
+-m    显示TCP协议的最大MTU值   
+
+-N    设定TCP不延时
+--------------------------------------------Server专用参数-------------------------------------------------------
+-D    以服务的方式运行iperf         iperf -s -D
+
+-R    停止iperf服务，针对-D         iperf -s -R
+--------------------------------------------Client专用参数-------------------------------------------------------
+-d    同时进行双向传输测试
+
+-n    指定传输的字节数              iperf -c 1.1.1.1 -n 1000000
+
+-r    单独进行双向传输测试
+
+-t    测试时间（默认10s）           iperf -c 1.1.1.1 -t 5
+
+-F    指定需要传输的文件
+
+-T    指定TTL值
+```
+### 2.2.3
+## 2.3 网络性能带宽、时延、数据包丢失netperf工具
