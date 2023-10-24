@@ -258,3 +258,11 @@ TCP粘包、拆包：
    
 解决粘包： （1）定义字段len  （2）定义分隔符  （3）前两个结合在一起使用
 ```
+![三次握手四次挥手](https://picx.zhimg.com/70/v2-5a7c58f2a564fa6f14215944440d29d1_1440w.avis?source=172ae18b&biz_tag=Post)
+# 三、TCP的面试问题
+```
+(1) 大量的time_wait是如何出现
+
+
+(2) 大量的close_wait是如何出现
+```
