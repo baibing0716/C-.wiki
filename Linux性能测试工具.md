@@ -124,10 +124,22 @@ fio --name=test1 --filename=/dev/sda1 --randrepeat=1 --direct=1 --iodepth=1 --io
 fio --name=test1 --filename=/dev/sda1 --randrepeat=1 --direct=1 --iodepth=1 --ioengine=psync --bs=4k --size=2G --numjobs=10 --rw=rw --rwmixread=75 --runtime=100 
 ```
 ## 1.3 Linux操作系统之文件系统IO性能测试iozone
+### 1.3.1 iozone工具简介
 ```
 iozone工具主要作用： 测试OS的filesystem的测试工具------>（文件系统）
 
 测试范围： write , Repeated-write, Read, Repeated-Read, Random Read, Random Write, Random Mix, Backwards Read, Record Rewrite, Strided Read, Fwrite, Frewrite, Fread, Freread, Mmap, Async I/O;
+
+测试场景：单机、多机并发、多线程、多CPU（指定CPU缓存大小）、同步IO、异步IO读写都支持
+```
+### 1.3.2 iozone参数（待补充）
+```
+```
+### 1.3.3 iozone示例
+```
+例：iozone -a -n 512m -g 4g -i 0 -i 1 -i 5 -f /mnt/iozone  -c -C -+k -+n  -e -Rb ./iozone.xls
+
+进行全面测试.最小测试文件为512M直到测试到4G.测试read,write,和Strided Read.测试的地方在mnt下。生成Excel的文件; 要验证正确性可以加 -+d
 ```
 # 二、网络性能测试
 ## 2.1 网络IO性能测试-------环回网络IO性能测试
