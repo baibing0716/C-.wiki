@@ -1,16 +1,16 @@
-# Linux动态库的加载系列函数
-### 1. 头文件 
+# 一、Linux动态库的API
+## 1.1 头文件 
 ```
 #include <dlfcn.h>
 ```
-### 2. 函数族
+## 1.2 函数族
 （1）dlopen：该函数将打开一个新库，并把它装入内存。该函数主要用来加载库中的符号，这些符号在编译的时候是不知道的。<br/>
              这种机制使得在系统中添加或者删除一个模块时，都不需要重新进行编译。<br/>
 （2）dlsym：在打开的动态库中查找符号的值。<br/>
 （3）dlclose：关闭动态库。<br/>
 （4）dlerror：返回一个描述最后一次调用dlopen、dlsym，或dlclose的错误信息的字符串。<br/>
 
-### 3. dlopen函数
+## 1.3 dlopen函数
 ```
 格式：
 
@@ -52,7 +52,7 @@ RTLD_DEEPBIND:  在搜索全局符号前先搜索库内的符号，避免同名�
 常用组合 ： int flag = RTLD_NOW | RTLD_LOCAL;
 
 ```
-### 4. dlsym函数
+## 1.4 dlsym函数
 ```
 函数原型： void* dlsym(void* handle,const char* symbol);
 
@@ -98,17 +98,89 @@ RTLD_NEXT
 
 可以找到并调用在另一个共享目标中的真函数（其实就是一种劫持呢！！！！）。或者有多层的预加载的时候的下一层！
 ```
-### 5.dlclose函数
+## 1.5 dlclose函数
 ```
 int dlclose (void *handle); 
 函数描述： 
 　　dlclose用于关闭指定句柄的动态链接库，只有当此动态链接库的使用计数为0时,才会真正被系统卸载。
 ```
 
-### 6. dlerror函数
+## 1.6 dlerror函数
 ```
 函数原型: 
 　　const char *dlerror(void); 
 　　函数描述： 
 　　成功：返回NULL  失败: 返回出错信息，
+```
+# 二、 动态库加载顺序
+## 2.1 动态库的搜索路径顺序
+```
+（1）编译时参数 -rpath = 路径   首先先从rpath指定路径进行搜索动态库       # g++ hello.c -o hello -WL -rpath=/path/mylib/
+
+（2）环境变量LD_LIBRARY_PATH指定的路径搜索                              # export LD_LIBRARY_PATH=/path/mylib/:$LD_LIBRARY_PATH 
+
+                                                                      # 将自定义动态库路径拼接到LD_LIBRARY_PATH字符串的前面（临时的）
+
+（3）动态库路径配置文件搜索 /etc/ld.so.conf文件指定路径搜索              # (1) echo '/path/mylib/' | sudo tee -a /etc/ld.so.conf
+                                                                        
+                                                                     # (2) sudo ldconfig   先修改配置文件的方式 再重置系统动态库搜索路径
+
+（4）默认库的路径  /lib/ 或 /usr/lib/                                  # 可以将动态库copy到这两个路径下的任意一个
+```
+## 2.2 检测exe文件所依赖的动态库
+# ldd 程序名称                                                          
+
+## 2.3 调试动态库
+```
+工具： strace                                                        # strace -f -e open,openat 程序名
+
+参数： -f 表示跟踪子进程
+
+      -e 跟踪的系统调用函数为 open和 openat函数
+
+调试宏： LD_DEBUG、 LD_PRELOAD (这是两个宏)                           # LD_DEBUG=libmytest.so 程序名               显示动态库libmytest.so加载过程
+
+-----------------------------------------------------------------------------------------------------
+LD_PRELOAD： 一般用法 自己先实现一个动态库，用自己func替换调用者的func； 比如自定义一个printf函数替换原调用这的printf
+
+my_printf.c文件
+
+#include <stdarg.h>
+#include <stdlib.h>
+
+int printf(const char* format, ...)
+{
+    va_list ap;
+    va_start(ap, format);
+    int ret = vfprintf(stdout, format, ap);
+    va_end(ap);
+    return ret;
+}
+
+gcc -shared -fPIC my_printf.c -o libmytest.so
+
+export LD_PRELOAD=/path/mylib/libmytest.so
+-----------------------------------------------------------------------------------------------------         
+```
+## 2.4 链接时动态库找不到骚操作
+```
+(1) 期望路径存在的动态库文件 将实际的动态库文件 copy 到期望的动态库路径下
+
+(2) 创建软链接的方式       ln -s  实际动态库路径 期望的动态库路径      # ln -s /path/actual/location/libmytest.so  /path/expected/location/libmytest.so
+```
+## 2.5 动态库的常见的写法
+```
+*******************************************************************************************************************
+int flag = RTLD_NOW | RTLD_LOCAL;
+void* phandler = dlopen("动态库名称",  flag)
+*******************************************************************************************************************
+if (phandler == NULL) {
+    perror("dlopen error");
+    return NULL;
+}
+*******************************************************************************************************************
+函数指针类型的变量 = dlsym(phandler, "函数名称");                         # 常用于动态库的重写、动态库的函数调用
+
+函数指针类型的变量 = dlsym(RTLD_NEXT, "函数名称");                        # 常用于hook 对系统调用可以进行重新封装
+*******************************************************************************************************************
 ```
