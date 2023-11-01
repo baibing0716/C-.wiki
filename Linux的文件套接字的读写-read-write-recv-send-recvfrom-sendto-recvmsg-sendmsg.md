@@ -238,5 +238,6 @@ int main()
 ```
 网络IO : NIO BIO IO多路复用 信号驱动  AIO
 
-文件IO： 直接IO（write直接落盘，read从磁盘直接读）
+磁盘（文件）IO： 直接IO（write直接落盘，read从磁盘直接读）、mmap、缓冲区IO（read、write）
 ```
+![磁盘IO三种方式](https://img2018.cnblogs.com/blog/1549062/201907/1549062-20190710112310896-1250527151.png)
