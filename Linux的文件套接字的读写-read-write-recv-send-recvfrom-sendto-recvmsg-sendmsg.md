@@ -234,3 +234,9 @@ int main()
 
 (3) chainbuff
 ```
+## 6.2 文件IO、网络IO
+```
+网络IO : NIO BIO IO多路复用 信号驱动  AIO
+
+文件IO： 直接IO（write直接落盘，read从磁盘直接读）
+```
