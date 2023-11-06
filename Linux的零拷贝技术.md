@@ -53,7 +53,7 @@ ssize_t sendfile(int outfd, int infd, off_t* offset, size_t count);
 ```
 <hr/>
 
-## 2.3 splice函数用于两个文件描述符之间移动数据，即零拷贝
+## 2.3 splice函数用于两个文件描述符(其中一个fd是管道)之间移动数据，即零拷贝
 ```
 #include <fcntl.h>
 /*
@@ -86,6 +86,7 @@ ssize_t splice(int infd, off_t* offin, int outfd, off_t* offout, size_t len, uns
 ```
 <hr/>
 
+## 2.4 tee两个fd（两个fd全是pipe）之间传递数据
 ```
 #include <fcntl.h>
 /*
