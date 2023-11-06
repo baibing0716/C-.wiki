@@ -41,12 +41,13 @@ cout << "name = " << name << endl;
 pair<int, string> p1;                              //原本的p1的类型为 int string
 string name = "luffy";
 int age = 20;
-p1 = make_pair<name, age>;                         //现在的p1的类型为 string int
+p1 = make_pair(age, name);
+p1 = make_pair<int, string>(30, "lily");
 ```
 ```
 (2)利用make_pair对空的pair对象赋值
 pair<int, string> p1;
-p1 = make_pair<20, "luffy">;                       //利用make_pair来初始化p1
+p1 = make_pair(20, "luffy");                       //利用make_pair来初始化p1
 ```
 ### 3.4 pair对象之间的赋值
 ```
