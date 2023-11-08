@@ -1,9 +1,9 @@
 # 1. CJson
 ## 1.1 CJson库使用方式
 ```
-在thirtyparty目录下 添加 cJSON.h 和 cJSON.cpp
+在thirtyparty目录下 添加 cJSON.h 和 cJSON.c
 
-添加cJson.h即可
+（1）编程中添加cJson.h即可 （2） 编译时连同cJSON.c一起进行编译
 ```
 ## 1.2 Json格式文件主要为了存储key-value的数据
 ### 1.2.1 CJson涉及的数据类型
