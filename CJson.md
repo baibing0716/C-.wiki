@@ -190,6 +190,23 @@ cJSON_SetValuestring(cJSON *object, const char *valuestring)
 
 (cJSON_bool) cJSON_ReplaceItemInObjectCaseSensitive(cJSON *object,const char *string,cJSON *newitem);
 ```
+## 2.6 CJSon的打印接口
+```
+// 将cJSON实体转化为文本以进行传输/存储
+(char *) cJSON_Print(const cJSON *item);
+
+// 将cJSON实体转化为文本以进行传输/存储(不设置任何格式)
+(char *) cJSON_PrintUnformatted(const cJSON *item);
+
+// 使用缓冲策略将cJSON转化为文本， prebuffer表示对最终size的猜测， fmt = 0 未格式化  fmt = 1格式化
+(char *) cJSON_PrintBuffered(const cJSON *item, int prebuffer, cJSON_bool fmt);
+
+// 使用已在内存中分配的给定长度的缓冲区将cJSON实体转化为文本
+(cJSON_bool) cJSON_PrintPreallocated(cJSON *item, char *buffer, const int length, const cJSON_bool format);
+
+// 删除cJSON实体和所有子实体
+(void) cJSON_Delete(cJSON *item);
+```
 # 三、 实例
 ## 3.1 read Json文件
 ```
