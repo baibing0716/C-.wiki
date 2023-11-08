@@ -277,7 +277,7 @@ int main(int argc, char **argv)
     free(cjson_str);
  
     cJSON_Delete(root);
- 
+    cJSON_Delete(next);
     return 0;
 }
 ```
