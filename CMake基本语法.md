@@ -297,3 +297,36 @@ ENDWHILE(条件表达式)
         MESSAGE(${loopVar})
     ENDFOREACH(loopVar)
 ```
+# 四、编译库的时候设置编译的属性
+## 4.1 设置编译属性
+```
+- set_property()   
+
+- target_include_directories(mylibrary PUBLIC {PROJECT_SOURCE_DIR}/include)          # 指定当前库的头文件的目录 （通常区别于include_directories写在较前）
+
+- target_link_libraries(myapp mylibrary)                                             # 把mylibrary链接到myapp中
+
+- target_link_options(INTERFACE)                                                     # 指定当前库的链接选项
+
+- target_include_directions(INTERFACE)                                               # 头文件目录的重定向
+
+- target_compile_options()                                                           # 当前库编译选项
+
+- target_compile_definitions(INTERFACE)                                              # 当前库编译的宏定义
+
+- target_sources(INTERFACE)                                                          # 当前库编译的源文件
+```
+## 4.2 public、private、interface解释
+```
+PUBLIC:       表示将指定的库或目标链接到目标，并将其作为链接接口的一部分;    这意味着当其他目标链接到当前目标时，也会自动链接这些PUBLIC作用域的依赖项
+
+             【这样的依赖项将被传递给依赖于当前目标的其他目标】
+
+PRIVATE:      PRIVATE表示将指定的库或目标链接到目标，但不将其作为链接接口的一部分; 这意味着这些PRIVATE作用域的依赖项只会影响当前目标
+
+              【不会传递给依赖于当前目标的其他目标】
+
+INTERFACE:    表示将指定的库链接到链接接口，而不进行实际的链接操作;          这意味着这些INTERFACE作用域的依赖项
+
+              【不会对当前目标产生影响，但会被传递给依赖于当前目标的其他目标】
+```
