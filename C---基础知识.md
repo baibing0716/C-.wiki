@@ -1,4 +1,10 @@
 ![进程](https://img-blog.csdnimg.cn/20210629102923189.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L2xhbmRpc2h1,size_16,color_FFFFFF,t_70)
+![虚拟地址空间](https://img-blog.csdnimg.cn/img_convert/c0c88d6d90ed2c3cb3ba04435dc0617f.png)
+![space](https://img-blog.csdnimg.cn/img_convert/7785e24fedd751db12a2d30efb1de64a.png)
+> 虚拟地址空间是不存在的，是人为想象的；本质是 当程序被加载的时候，就会产生一个虚拟内存，程序结束，虚拟地址空间就会结束；<br/>
+> 虚拟地址空间size 由OS决定，通常情况下32位OS的虚拟地址空间的size = 4G<br/>
+> 程序load的时候，虚拟地址空间 通过MMU 映射到 真实的内存      （指针变量其实是指的虚拟地址空间的地址，当虚拟地址指针访问内存是，CPU将其转化为物理地址）<br/>
+> MMU优点： （1）进程隔离，更好包含系统的安全运行  （2） 屏蔽了物理差异带来的麻烦，方便OS和编译器对进程地址和指令的重排、优化<br/>
 # 一、两个经典的例子---二级指针
 ## 1.1 二级指针可表示指针数组（二维表：如邻接表）
 ```
