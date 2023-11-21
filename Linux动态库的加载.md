@@ -184,3 +184,28 @@ if (phandler == NULL) {
 函数指针类型的变量 = dlsym(RTLD_NEXT, "函数名称");                        # 常用于hook 对系统调用可以进行重新封装
 *******************************************************************************************************************
 ```
+# 三、动态库出错总结
+```
+(1) ldd -r  动态库的全路径                 # 不能出现 undefined symbol标志
+
+解决方案： 出现undefined symbol标志情况
+
+   （a） 若是标准库的符号  ls /usr/lib/x86_64-linux-gnu/ | grep 标准库名， 将标准库 -l链接
+
+         若是链接进去 报错 /usr/bin/ld: cannot find -lxxxx
+
+         原因： （I）系统没有安装对应lib （II）系统安装的lib版本不匹配  （III）lib(.so)的symbol link不正确，未链接到正确的标准库文件
+
+        针对（III）的解决方案： （1）cd /usr/lib/x86_64-linux-gnu/  (2) 执行 sudo ln -s libcups.so.2 libcups.so 
+
+                               (3) 再通过 ldd -r  动态库的全路径 查看符号表的依赖是否完备
+
+   （b）自定义库的符号
+
+        （I）检查方式1 编译选项添加   -Xlinker --unresolved-symbols=ignore-in-shared-libs
+
+        （II）检查方式2 nm -g libxxx.so 若输出较多的话，可以重定向到文件追踪 
+
+     通过如下面cmd：
+     c++filt 编译器函数名                 # 查看符号对应的实际函数  在符号表中查找对应的函数符号
+```
