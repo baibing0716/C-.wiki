@@ -98,6 +98,97 @@ struct __dirstream
 };
 
 typedef struct __dirstream DIR;
+----------------------------------------
+d_type的取值：
+
+DT_BLK                          块设备
+
+DT_CHR                          字符设备
+
+DT_DIR                          目录
+
+DT_LNK                          软链接
+
+DT_FIFO                         管道
+
+DT_REG                          普通文件
+
+DT_SOCK                         套接字
+
+DT_UNKNOWN                      未知
+```
+## 1.5 对目录操作
+```
+头文件： #include <unistd.h>
+        #include <sys/types.h>
+        #include <dirent.h>
+
+(1) 获取当前进程PID的工作目录
+
+char *getcwd(char *buf, size_t size);
+参数：
+    buf：缓冲区，存储当前的工作目录
+    size：缓冲区大小
+返回值：
+    成功：buf中保存当前进程工作目录位置
+    失败：NULL，, 并设置 errno
+
+(2) 修改当前进程PID的工作目录
+
+int chdir(const char *path);
+
+参数：
+    path：切换的路径
+返回值：
+    成功：0
+    失败：-1, 并设置 errno
+
+(3) 打开目录
+
+DIR *opendir(const char *name);
+参数：
+    name：目录名
+返回值：
+    成功：返回指向该目录结构体指针，理解为目录流信息
+    失败：NULL, 并设置 errno
+
+(4) 读取目录
+
+struct dirent *readdir(DIR *dirp);
+参数：
+    dirp：opendir 的返回值
+返回值：
+    成功：目录结构体指针，指针代表读取到的文件的信息
+    失败：读取到目录信息流末尾或者读取失败了，返回NULL, 并设置 errno
+
+(5) 创建目录
+int mkdir(const char *pathname, mode_t mode);
+参数：
+	pathname: 创建的目录的路径
+	mode: 权限，八进制的数
+返回值：
+    成功：0
+    失败：-1, 并设置 errno
+
+(6) 重命名文件或目录
+#include <stdio.h>
+int rename(const char *oldpath, const char *newpath);
+功能：把oldpath的文件名改为newpath，即修改目录名
+参数：
+oldpath：旧文件名
+newpath：新文件名
+返回值：
+成功：0
+失败：-1, 并设置 errno
+
+(7) 关闭目录
+int closedir(DIR *dirp);
+参数：
+    dirp：opendir返回的指针
+返回值：
+    成功：0
+    失败：-1, 并设置 errno
+
 ```
 # 二、文件流对象操作
 ## 2.1 C++中IO流、文件流、字符串流之间的关系
@@ -291,5 +382,63 @@ int main()
     in.close();
     system("pause");
     return 0;
+}
+```
+## 2.6 统计某个目录下所有DT_REG的个数
+```
+#include <sys/types.h>
+#include <dirent.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+int getFileNum(const char * path);
+int main(int argc, char * argv[]) {
+    if(argc < 2) {
+        printf("%s path\n", argv[0]);
+        return -1;
+    }
+    int num = getFileNum(argv[1]);
+    printf("普通文件的个数为：%d\n", num);
+    return 0;
+
+}
+
+// 用于获取目录下所有普通文件的个数
+int getFileNum(const char * path) {
+
+    // 1.打开目录
+    DIR * dir = opendir(path);
+    if(dir == NULL) {
+        perror("opendir");
+        exit(0);
+    }
+
+    struct dirent *ptr;
+    // 记录普通文件的个数
+    int total = 0;
+    while((ptr = readdir(dir)) != NULL) {
+        // 获取名称
+        char * dname = ptr->d_name;
+        // 忽略掉. 和..
+        if(strcmp(dname, ".") == 0 || strcmp(dname, "..") == 0) {
+            continue;
+        }
+
+        // 判断是否是普通文件还是目录
+        if(ptr->d_type == DT_DIR) {
+            // 目录,需要继续读取这个目录
+            char newpath[256];
+            sprintf(newpath, "%s/%s", path, dname);
+            total += getFileNum(newpath);
+        }
+        if(ptr->d_type == DT_REG) {
+            // 普通文件
+            total++;
+        }
+    }
+    // 关闭目录
+    closedir(dir);
+    return total;
 }
 ```
