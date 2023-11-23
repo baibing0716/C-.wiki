@@ -1,4 +1,13 @@
 # 一、多线程编程
+> 终端打印显示不同的颜色骚操作
+```
+#define COLOR(a, b) "\033[" #b "m" a "\033[0m"
+#define GREEN(a) COLOR(a, 32)
+#define RED(a) COLOR(a, 31)
+
+printf(GREEN("Hello"));       // 显示绿色
+printf(RED("shang hai"));     // 显示红色
+```
 ## 1.1 多线程编程前言 
 ```
 （1） 并发、并行的概念
