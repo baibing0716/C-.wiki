@@ -208,6 +208,16 @@ grep本身是按行输出
      -n   输出行号
      -c   打印匹配的行数
      -l   输出匹配的每一行
+
+示例：
+grep -rn "hello，world" /home/itcast                   查找 /home/itcast 下包含“hello，world“字符串的文件
+grep -a hello /bin/ls                                  将二进制文件以文本文件的方式搜索 hello 
+grep -i hello /etc/passwd                              在 /etc/passwd 文件里找 hello 并且忽略大小写查找 
+grep -n hello /etc/passwd                              搜索 hello 结果并显示在文件里出现的行号 
+grep -w hello /etc/passwd                              搜索完全匹配 hello 单词的行 
+grep -v hello /etc/passwd                              显示出在 /etc/passwd 文件里没有 hello 的行
+grep -r hello /etc/                                    在 /etc/ 目录里所有文件里找 hello 并显示结果
+grep -i hello /etc/passwd --color=auto 在/etc/passwd   文件中找 hello 并且忽略大小写，然后高亮显示匹配的关键字
 ```
 ### 6.2 文本编辑 sed
 ```
