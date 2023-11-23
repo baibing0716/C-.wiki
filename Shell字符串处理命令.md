@@ -55,7 +55,7 @@ b_202204110212_10.251.82.226
 c_202204110214_10.251.82.228
 
 # 截取第一个字符 第三个字符 a2 b2 b2 c2
-cut -b 1,3 cut.txt        ## 1,3 表示的是第一个字符、第三个字符 【-b 以字节为单位截取】
+cut -b 1,3 cut.txt        ## 1,3 表示的是第一个字符、第三个字符 【-b 以字节为单位截取 -c 以字符为单位进行截取】
 
 # 截取3-6这段字符串 2022 2022 2022 2022
 cut -b 3-6 cut.txt  
@@ -161,6 +161,30 @@ dian dian
 
 (4) wc -c wc.txt
  46 wc.txt                 # -c 字节数    
+```
+## 5. tr 转换或删除文件中的字符
+```
+-c  --complement 反选设定字符，选择的不处理，不选的处理
+
+-d  删除指令的指定的字符
+
+-s  将连续的重复的字符缩进成单个字符         baaaaaac ==>  bac
+
+(1) 替换字符
+
+echo 'Hello World' | tr 'H' 'h'           # 输出 hello World  
+
+echo 'Hello World' | tr 'Ho' 'xx'         # 输出 xellx Wxrld        将H字符替换为x o字符替换成x
+
+(2) 删除字符
+
+echo 'Hello World 12345' | tr -cd [:digit:]  # -c反选 -d 删除 [:digit:] 数字集 即删除除数字外其它字符   输出  12345
+
+echo 'Hello World 12345' | tr -cd [:alpha:]  # -c反选 -d 删除 [:alpha:] 字母集 即删除除字母外其它字符   输出  HelloWorld
+
+(3) 压缩字符
+
+echo 'HHHHHHHHelloooooooooooo Woooooooorrrrrrlddd' | tr -s 'Hord'      # 压缩的字符是H o r d 输出： Hello World
 ```
 <hr/>
 
@@ -269,6 +293,15 @@ awk本身是一门语言，mawk是其awk的解释器；主要针对文本数据�
 awk的程序：【pattern{action}】序列对和【函数】构成。在命令行中输入短程序，通常用{ }括起来，以避免shell解释。
 
 awk的数据类型： 数字、字符串 
+
+（1）awk [-F] "[分隔符]" '{print$1, $NF}' [目标文件]
+
+（2）awk 'BEGIN {
+    FS="[列分隔符]+";
+    RS="[行分隔符]+";
+    print "-GEGIN-"}                            # begin部分
+NR == n{动作}                                   # NR部分
+END {print "-END-"}' 目标文件                   # End部分          【以上三部分都包裹在' '中】
 ```
 ### 6.3.2 awk的参数选项
 ```
@@ -333,7 +366,7 @@ expr ~ /正则表达式/              <===>       expr $0~/正则表达式/    #
 ```
 记录： 一次读取一个记录，并存储在字段变量$0中;                         # $0表示整条记录
 
-字段： 整条记录被划分成n个字段                                        # $1 、$2、$3 、......表示第一、二、三...个字段
+字段： 整条记录被划分成n个字段                                        # $1 、$2、$3 、......表示第一、二、三...个字段 （字段间以FS分割）
 ```
 ### 6.3.6 内建变量、内建函数
 ```
@@ -348,11 +381,11 @@ FILENAME     当前输入文件的FILENAME名称
 
 FNR          FILENAME中的FNR当前记录编号(有多少行记录)
 
-FS           拆分记录的分隔符
+FS           拆分记录的分隔符                               【列的分隔符】
 
-NF           当前记录有多少个（number of fileds）字段
+NF           当前记录有多少个（number of fileds）字段        【字段】    $NF标识最后一列
 
-NR           总输入流中的NR【当前记录号】
+NR           总输入流中的NR                                 【行号】 
 
 OFMT         用于打印号码的OFMT格式；初始=“%.6g”
 
@@ -362,7 +395,7 @@ ORS          ORS终止输出上的每个记录，最初=“\n”
 
 RLENGTH      最后一次调用内置函数设置的RLENGTH长度，匹配（）
 
-RS           RS输入记录分隔符，初始=“\n”
+RS           RS输入记录分隔符，初始=“\n”                     【行的分隔符】
 
 RSTART       由最后一个调用设置的RSTART索引匹配（）
 
