@@ -36,30 +36,44 @@ getCmdArgv(const vector<string>& vecArgs, char** argv)
 ```
 \\ 形参传递 仅仅是赋值，左值仍是左值，右值仍是右值，那么意味这两个值是两个变量
 #include <iostream>
+
 using namespace std;
 
-void getNewAddr(int* ptr) 
+void getNewAddr(int* ptr)
 {
    cout << "对形参ptr取地址&ptr = " << &ptr << endl;
 
    cout << "对形参ptr new之前地址 before_ptr = " << ptr << endl;
- 
+
    ptr = new int(100);                                                 // 通过形参ptr 想要为实参 申请内存（意味着改变实参的地址指向）并改变其值的话是不可以的
 
    cout << "对形参ptr new之后地址 after_ptr = " << ptr << endl;
 }
-
 int main()
 {
-   int* ptrVal = nullptr;                                                        // 局部指针变量  指向为 0x0000000
-   cout << "主函数 局部指针变量所指的地址 [ptr] "  << ptrVal  << endl;
+   int* ptrval = nullptr;                                                        // 局部指针变量  指向为 0x0000000
+
+   cout << "主函数 局部指针变量所指的地址 [ptr] "  << ptrval  << endl;
+
    cout << "主函数 局部指针变量的地址     [&ptr]："<< &ptrval << endl;
-   getNewAddr(ptrVal);                                                           // int* ptr = ptrVal; 传递参数的时候，他们仅仅指向了同一个地址而已
-   cout << "调用getNewAddr之后 [ptr] " << ptrVal << endl;
-   cout << "解引用指针变量 即 获取指针变量所指的内容 [*ptr] " << *ptr << endl;      // 引发崩库
+
+   getNewAddr(ptrval);                                                           // int* ptr = ptrVal; 传递参数的时候，他们仅仅指向了同一个地址而已
+
+   cout << "调用getNewAddr之后 [ptr] " << ptrval << endl;
+
+   cout << "解引用指针变量 即 获取指针变量所指的内容 [*ptr] " << *ptrval << endl;      // 引发崩库
+
    getchar();
    return 0;
 }
+输出结果：
+主函数 局部指针变量所指的地址 [ptr] 0
+主函数 局部指针变量的地址     [&ptr]：0x7ffe3a353b80
+对形参ptr取地址&ptr = 0x7ffe3a353b68
+对形参ptr new之前地址 before_ptr = 0
+对形参ptr new之后地址 after_ptr = 0x559096f74280
+调用getNewAddr之后 [ptr] 0
+Segmentation fault
 ```
 
 # 1.2.2 二级指针作为参数传递
