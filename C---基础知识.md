@@ -238,6 +238,26 @@ int main()
 输出：
 howareyou
 howareyou
+
+总结： char* 和 char[]指向字符串的时候， char* 表示的是在内存中只读  char[] 表示的是在内存中可以修改
+     
+       （1）只读 意味着不能对其进行任何字符赋值修改
+
+       （2）只读 意味着不能对其进行 指针的运算 p++  p + 2等操作
+
+        (3) 是否可以修改指针的指向性
+            char str1[] = "hello";
+            char *str2 = "world";
+ 
+            str2 = str1;                     // 可以修改指针指向的位置
+            str2[0] = 'a';                   // 可以修改指针指向的位置上的字符数据
+
+            char str1[] = "hello";
+            char str2[] = "world";
+ 
+            str2 = str1;                     // XXXXXXXXXXX 不可以修改数组指针的指向
+            str2[0] = 'a';                   // 可以修改数组指针指向的位置上的字符数据
+ 
 ```
 ## 3.5 传递参数的是左值
 ```
