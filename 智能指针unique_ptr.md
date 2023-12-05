@@ -85,10 +85,14 @@ public:
 };
 
 //unique_ptr<T> t; 表示其为空的unique_ptr, 可以指向其类型为T的对象
-unique_ptr<Test> t1;
+unique_ptr<Test> t1;                                              
 
-//unique_ptr<T> t(new T()); 定义unique_ptr, 同时指向类型为T的对象
-unique_ptr<Test> t2(new Test());
+//unique_ptr<T> t(new T()); 定义unique_ptr, 同时指向类型为T的对象       
+unique_ptr<Test> t2(new Test());                                        # 这段code分配内存          
+
+unique_ptr<Test> tt = make_unique<Test>();                              # 缺点：(1) Test类的构造函数必须是public, 否则无法使用make_unique  (2)对象内存无法回收 针对weak_ptr
+
+                                                                        # 优点：（1）分配一次内存不论是make_unique还是make_shared  （2）发送异常时安全
 
 //unique_ptr<T[]> t; 表示其为空的unique_ptr, 可以指向其类型为T[]的对象
 unique_ptr<int[]> t3;
