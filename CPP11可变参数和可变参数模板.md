@@ -1,11 +1,13 @@
 # 一、可变参数
 ## 1.1 可变参数在C语言中应用为【可变参数的函数】和【可变参数的宏】
 ```
+#include <stdarg.h>
+
 【可变参数的函数】
 void printf(const char* format, ...);                // 用“...”定义可变参数函数
 
 【可变参数的宏】
-#include <stdarg.h>
+
 va_arg: 用于获取下一个可变参数
 
 va_start:开始使用可变参数列表
@@ -128,6 +130,7 @@ void print(Args... arg)
      };
 }
 ```
+
 # 二、 可变参数模板
 
 可变参数模板的作用： 支持任意类型、任意个数的参数的函数模板或者类模板
@@ -212,4 +215,89 @@ void print(T t, Args... args)
         print(args...);    // 递归调用
     }
 }
+```
+# 三、 C语言中由宏引入可变参数模板
+## 3.1 宏的解释
+```
+#             用来将【参数】转化为【字符串】                  【而非参数的值】
+
+##            用来将带【参数】的宏定义中两个子串(token)连接起来，形成一个新子串；  【而非参数的值】
+
+              但它不可以是第一个或者最后一个子串。所谓的子串(token)就是指编译器能够识别的最小语法.
+
+__VA_ARGS__   可变参数列表                                                       
+
+##__VA_ARGS__ 无参数时去掉前面“,”,否则当不传入参数时会报错
+```
+## 3.2 如何求可变参数的字节数
+```
+void test(const char* filename, long linenumber, const char* fmt, ...)
+{
+    va_list valist;
+    va_start(valist, fmt);
+    int size = vsnprintf(NULL, 0, fmt, valist);                  // size 表示后半部分 fmt格式的...可变参数所占的字节数
+    va_end(valist);
+
+    if (size > 0) {
+        char* buff = new char[size + 1];
+        va_start(valist, fmt);
+        size = vsnprintf(buff, size + 1, fmt, valist);          // 将可变参数 存放到buff中 
+        va_end(valist);
+        buff[size] = '\0';
+        delete buff;
+        buff = NULL;
+    }
+}
+```
+## 3.3 对于以上的宏验证示例
+```
+----------------------------------------------验证#-----------------------------------------------
+#define LOG(x)         printf("%s----->%d\r\n", #x, x)
+
+int a = 10;
+LOG(a);                # 输出 a----->10
+----------------------------------------------验证#-----------------------------------------------
+----------------------------------------------验证##----------------------------------------------
+#define LOG(x)         out_##x()
+
+void test_1() 
+{
+    printf("test_1 func.\r\n");
+}
+
+void test_2() 
+{
+    printf("test_1 func.\r\n");
+}
+
+LOG(1);                # 输出 test_1 func.      不能写成 a = 1; LOG(a);   XXXXXX  原因： LOG(a) 预处理之后 test_a()没有此函数
+----------------------------------------------验证##----------------------------------------------
+-------------------------------------------__VA_ARGS__--------------------------------------------
+#define LOGV(...)       printf(__VA_ARGS__);                       
+
+int a=10,b=11;
+
+LOGV("a=%d--b=%d\r\n",a,b);  //测试可变参
+-------------------------------------------__VA_ARGS__--------------------------------------------
+```
+## 3.4 实际应用
+```
+#define LOG(module_str, msg, ...) printf("["module_str"][%s][%d] "msg"", __FUNCTION__, __LINE__, ##__VA_ARGS__)
+
+如果去掉##__VA_ARGS__前面的##报错如下：
+expected expression before ‘)’ token
+```
+## 3.5 总结
+```
+#define LOGV(...)       printf(__VA_ARGS__);                 
+
+                       针对格式：LOGV(“123\r\n”) 或 LOGV(“%d–%d\r\n”,a,b);
+
+#define LOG( msg, ...) printf("[%s][%d] "msg"", __FUNCTION__, __LINE__,##__VA_ARGS__）
+
+                       针对格式：同上 但增加了函数名、行号打印
+
+#define LOG( msg, ...) printf("[%s][%d] "msg"", __FUNCTION__, __LINE__, __VA_ARGS__）                # 去掉【##__VA_ARGS__的##】
+
+                       【只针对格式：LOGV(“%d–%d\r\n”,a,b);】
 ```
