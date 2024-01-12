@@ -82,3 +82,21 @@ Posix            __POSIX_VERSION      Windows系统含有cygwin（小天鹅）
     // 通用
 #endif
 ```
+# 三、扩展的宏
+## 3.1 宏的功能
+```
+（1）替换功能： 自动替换宏接口的内容
+
+（2）标记功能： 不同的编译宏产生不同环境下code
+```
+## 3.2 自定义宏
+```
+// (1) 对一维数组
+#define ARRAY_SIZE(arr)   (sizeof(arr)/sizeof(arr[0]))
+
+#define _IS_SAME_TYPE(T1, T2) __builtin_types_compatible_p(__typeof__(T1), __typeof__(T2))
+
+#define _IS_ARRAY(A) !_IS_SAME_TYPE((A), &(A)[0])
+
+
+```
