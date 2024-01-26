@@ -1,6 +1,7 @@
 # 一、 Shell的基础知识
 https://blog.csdn.net/qq_51625703/article/details/124430435 <br/>
 https://blog.csdn.net/w918589859/article/details/108752592 <br/>
+https://www.cnblogs.com/blknemo/p/10039997.html<br/>
 ## 1.1  Shell的理解
 ```
 Shell脚本语言的作用：批处理
