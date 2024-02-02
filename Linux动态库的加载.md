@@ -128,8 +128,23 @@ int dlclose (void *handle);
 （4）默认库的路径  /lib/ 或 /usr/lib/                                  # 可以将动态库copy到这两个路径下的任意一个
 ```
 ## 2.2 检测exe文件所依赖的动态库
-# ldd 程序名称                                                          
+```
+ldd -r  xxxxxx.so              # 查看so库链接状态和错误信息
 
+ldd xxxxxx.so                  # 查看动态库的依赖关系
+
+nm -g   xxxxxx.so              # 查看so的暴露的符号表
+
+file  xxxxxx.so                # 查看so库的文件信息
+     XXXXXXXXXXX, with debug_info, not stripped     表示的是带有符号表的so
+
+     XXXXXXXXXXX, stripped                          表示的是无符号表的so
+
+export LD_LIBRARY_PATH = /home/test/:$LD_LIBRARY_PATH  # 在一个路径前添加一个路径
+
+ldconfig         是将文件/etc/ld.so.conf列出的路径下的库文件缓存到/etc/ld.so.cache以供使用，因此当安装完一些库文件，或者修改/etc/ld.so.conf增加了库的新的搜索路径，需要运行一下ldconfig，使所有的库文件都被缓存到文件/etc/ld.so.cache中，如果没做，可能会找不到刚安装的库。
+=========》在配置文件/etc/ld.so.conf添加完新增动态库位置，然后执行ldconfig类似于 重新source了一遍配置文件
+```                                                        
 ## 2.3 调试动态库
 ```
 工具： strace                                                        # strace -f -e open,openat 程序名
