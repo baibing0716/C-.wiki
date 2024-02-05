@@ -122,4 +122,12 @@ Raft算法解决问题： 分布式系统中多个Node之间数据的一致性�
     Leader与Follower日志复制： Leader接收到来自客户端请求时，会以日志方式复制到集群中其它Node中，并强制要求其它节点的日志与自己的保持一致
 
     Safety: 对每一条日志条目【Entry】都有确定的索引【Index】，其它Node不能在该Index对应的位置应用不同的指令
+
+（5）Raft五个特性
+
+    Election Safety【选举安全特性】：          对于一个给定的任期号(term)，至多有一个Leader被选举出来
+
+    Leader Append-Only【Leader只增加原则】:   Leader只会增加日志信息，绝不会删除或覆盖自己的日志
+
+    Log Matching【日志匹配原则】：            如果两个日志都有一个Index和Term
 ```
