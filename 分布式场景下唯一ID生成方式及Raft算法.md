@@ -129,5 +129,18 @@ Raft算法解决问题： 分布式系统中多个Node之间数据的一致性�
 
     Leader Append-Only【Leader只增加原则】:   Leader只会增加日志信息，绝不会删除或覆盖自己的日志
 
-    Log Matching【日志匹配原则】：            如果两个日志都有一个Index和Term
+    Log Matching【日志匹配原则】：            如果两个日志都有一个索引Index和任期Term都相同的日志条目(Entry),那么就认为日志从开始到这个索引位置之间全部日志都是相同
+
+    Leader Completeness【领导人完全特性】:   若某个Entry在某个Term中已经提交给该任期的Leader， 那么该日志Entry必然出现在更大Term号的所有领导者中
+
+    State Machine Saftey【状态机安全特性】： 若某个Node把一个已经给定Index的Entry应用到状态机中，那么其他Node在状态机应用该Entry时都不能再用这个Index
+```
+## 2.3 选举
+```
+```
+## 2.4 日志复制
+```
+```
+## 2.5 安全性
+```
 ```
