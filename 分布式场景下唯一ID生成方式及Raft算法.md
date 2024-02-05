@@ -82,3 +82,20 @@ Snowflake C++实现方案： https://blog.csdn.net/qq_44918090/article/details/1
 号段模式底层实现： snowflake算法
 
 ```
+# 二、Raft算法----分布式环境下
+## 2.1 Raft算法是什么？解决哪些问题？
+```
+Raft算法是： 分布式系统中多个Node数据最终一致性的算法（分布式系统基石）
+
+Raft算法解决问题： 分布式系统中多个Node之间数据的一致性问题
+```
+## 2.2 Raft算法核心基础
+```
+(1) Raft算法中角色定义 Leader(领导者)、Follower(追随者)       逻辑角色 Candidate（候选者）; 实际分布式环境只存在Leader、Follower
+
+        Leader:   (1) 处理分发客户端请求  (2) 负责将自己日志sync到Follower上  (3) 定时发送HeartBeat给Follower
+
+        Follower: (1) 将客户端请求到Follower事务重定向到Leader上 (2) 响应Leader的sync日志请求  (3) 响应Candidate的投票请求
+
+        Candidate：
+```
