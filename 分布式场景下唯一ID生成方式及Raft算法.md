@@ -93,9 +93,33 @@ Raft算法解决问题： 分布式系统中多个Node之间数据的一致性�
 ```
 (1) Raft算法中角色定义 Leader(领导者)、Follower(追随者)       逻辑角色 Candidate（候选者）; 实际分布式环境只存在Leader、Follower
 
-        Leader:   (1) 处理分发客户端请求  (2) 负责将自己日志sync到Follower上  (3) 定时发送HeartBeat给Follower
+        Leader（主动请求）:   (a) 处理分发客户端请求  (b) 负责将自己日志sync到Follower上  (c) 定时发送HeartBeat给Follower
 
-        Follower: (1) 将客户端请求到Follower事务重定向到Leader上 (2) 响应Leader的sync日志请求  (3) 响应Candidate的投票请求
+        Follower（被动响应）: (a) 将客户端请求到Follower事件重定向到Leader上 (b) 响应Leader的sync日志请求  (c) 响应Candidate的投票请求
 
-        Candidate：
+        Candidate： 逻辑角色负责选举投票  触发时机：当集群刚启动或Leader宕机时  投票选举：当满足触发时机时，Follower会转化为Candidate，当某个Candidate获得半数以上投票后Candidate会转化为Leader;
+
+(2) Raft算法中时间轴------>任期Term
+ 
+    Raft算法将时间段划分成任意不同长度的任期(term)，任期用连续的number表示，每个任期都会进行一次选举(Election), 如果有Candidate转化为Leader则由该Leader管理集群，
+
+如果票选都被瓜分，仍未选举出Leader，则立即开始下一轮选举动作，直至选举出Leader；Raft算法在一个Term内最多只能有一个Leader
+
+(3) Raft算法中各个节点通信机制------>RPC
+ 
+   保证各个Node数据最终一致性需要两种类型的RPC， 加强各个Follower与Leader之间通信效率还需一种类型RPC
+
+   （a）RequestVote RPC:      Candidate在Election期间发起的Request事件
+
+   （b）AppendEntries RPC:    Leader发起心跳机制，保证Leader和Follower通信且可以进行sync Leader的日志到Follower上
+
+   （c）InstallSnapShot RPC:  针对某些Follower的复制太过落后Leader当前日志，则需要Leader传输SnapShot方式给这些复制日志太过落后的Follower
+
+（4）Raft实现数据一致性关键点：
+
+    Election： 当Leader宕机或者集群新建的时候，会触发Election并得到一个新的Leader
+ 
+    Leader与Follower日志复制： Leader接收到来自客户端请求时，会以日志方式复制到集群中其它Node中，并强制要求其它节点的日志与自己的保持一致
+
+    Safety: 对每一条日志条目【Entry】都有确定的索引【Index】，其它Node不能在该Index对应的位置应用不同的指令
 ```
