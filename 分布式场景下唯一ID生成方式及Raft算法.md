@@ -137,6 +137,23 @@ Raft算法解决问题： 分布式系统中多个Node之间数据的一致性�
 ```
 ## 2.3 选举
 ```
+选举时机：集群刚启动或Leader宕机，此时所有的节点都是Follower，初始Term为0，同时启动选举的定时器，每个节点的选举定时器超时时间都在100~500ms之间并不一致（避免同时发起选举）
+
+Follower主动发起选举步骤： （1）增加自己Node的current Term，并切换到Candidate  （2）投自己一票并发送给其他Follower Request RPC请求   （3）等待其它节点Reply
+
+是否给其投票策略: 在任意一个Term内，单个Node只能投一票，Candidate所知道的信息不能比Current Node自己少，遵循先来先得到投票
+
+针对某个Follower的收到其它Node的选举请求： 1. 当收到majority的投票且含自己一票的话，表明自己当选成为Leader   
+
+                                        2. 被告知别的Follower当选，自行切换到Follower 
+
+                                        3. 一段时间内未收到majority投票，则会保持Candidate状态，重新触发选举
+
+对Follower收到其它Node选举请求做出应对策略： 1. 当前Follower赢得选举成为Leader，此时Leader会将消息广播，避免其余节点触发新的选举
+
+                                          2. 在收到Leader发送的心跳消息后，发现Leader的term不低于自己的term，知道有已经有Leader了，于是转换成follower
+
+                                          3. 为了避免平票局面，raft算法引入Randomized Election Timeouts避免平票； 平票引发问题：还会重新选举，降低系统利用率
 ```
 ## 2.4 日志复制
 ```
