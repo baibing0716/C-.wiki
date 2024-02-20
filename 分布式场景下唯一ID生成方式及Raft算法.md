@@ -154,6 +154,12 @@ Follower主动发起选举步骤： （1）增加自己Node的current Term，并
                                           2. 在收到Leader发送的心跳消息后，发现Leader的term不低于自己的term，知道有已经有Leader了，于是转换成follower
 
                                           3. 为了避免平票局面，raft算法引入Randomized Election Timeouts避免平票； 平票引发问题：还会重新选举，降低系统利用率
+
+(1) Follower主动发起选举并赢得选举后，新的leader会立刻给所有节点发消息，广而告之，避免其余节点触发新的选举事件
+
+(2) 是否给其投票策略，若收到Leader发送的心跳消息，发现Leader的term不低于自己的term，知道有已经有Leader了，于是转换成Follower
+
+(3) 出现平票局面，就会在超时后重新举行选举，这种情况降低了系统利用率，为了避免出现这种情况，raft引入了randomized election timeouts来避免平票的情况
 ```
 ## 2.4 日志复制
 ```
