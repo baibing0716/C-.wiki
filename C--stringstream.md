@@ -13,9 +13,7 @@
 
 使用的注意点：
  
-   多次使用同一个stringstream变量时需要在每次使用前进行清空，优先使用stringstream.str("");
- 
-   
+   多次使用同一个stringstream变量时需要在每次使用前进行清空，优先使用stringstream.str("");   
 ```
 ## 2. stringstream实现类型转换
 ```
