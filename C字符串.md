@@ -717,7 +717,7 @@ num = 2
 ```
 (1) algorithm的大小写转换
 
-transform(str.begin(), str.end(), str.begin(), ::tolower);              # 字符串转换为小写 正确写法【::tolower】
+transform(str.begin(), str.end(), str.begin(), ::tolower);              # 字符串转换为小写 正确写法【::tolower】 ::表明该函数位于全局命名空间
 
 transform(str.begin(), str.end(), str.begin(), ::toupper);
 
