@@ -41,7 +41,7 @@ int main()
 #include <iostream>
 using namespace std;
 
-//输出结果得归一化---都按m的单位输出
+//输出结果得归一化---都按m的单位输出    语法：用户定义字面量（作用 定义string、number等类型的自定义字面量）
 long double operator"" _mm(long double value){return value / 1000;}
 long double operator"" _m(long double value){return value;}
 long double operator"" _km(long double value){return value * 1000;}
@@ -57,6 +57,10 @@ int main()
 0.001
 1
 1000
+```
+## 1.3 变量模板
+```
+变量模板： 模板化
 ```
 # 二、字符串
 ## 2.1 C语言字符串
